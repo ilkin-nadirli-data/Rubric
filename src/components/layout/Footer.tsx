@@ -11,24 +11,30 @@ export function Footer() {
           </div>
           <span className="text-sm font-bold text-slate-200">Rubric</span>
           <span className="text-xs text-slate-500">
-            • Açıq Suallar &amp; AI Rubrik Platforması
+            • Open-Ended Python Practice &amp; AI Rubric Feedback
           </span>
         </div>
 
-        <div className="flex items-center gap-6 text-xs text-slate-400">
+        <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
           <Link
-            href="/#modules"
+            href="/tracks/python-basics"
             className="transition-colors hover:text-emerald-400"
           >
-            Modullar
+            Python Basics
           </Link>
           <Link
-            href="/#how-it-works"
+            href="/#modules"
             className="transition-colors hover:text-cyan-400"
           >
-            Arxitektura
+            Sub-Modules
           </Link>
-          <span className="text-slate-600">Next.js • TypeScript • R3F</span>
+          <Link
+            href="/profile"
+            className="transition-colors hover:text-emerald-400"
+          >
+            Badges &amp; Profile
+          </Link>
+          <span className="text-slate-600">Next.js • Gemini AI • R3F</span>
         </div>
       </div>
     </footer>

@@ -1,24 +1,33 @@
 import { EvaluationResult, LearningModule, QuestionItem } from "@/types/rubric";
-import { EvaluationProvider, mockEvaluationProvider } from "./mockEvaluator";
+import {
+  AllGeminiKeysFailedError,
+  evaluateWithGeminiFailover,
+  getConfiguredGeminiKeys,
+} from "./geminiEvaluator";
+import { mockEvaluationProvider } from "./mockEvaluator";
+
+export { AllGeminiKeysFailedError };
 
 /**
- * Gələcəkdə real LLM API (Gemini / OpenAI / Anthropic) qoşmaq üçün nöqtə:
- *
- * `RUBRIC_AI_PROVIDER=gemini` və `GEMINI_API_KEY=...` mühit dəyişənləri təyin edildikdə
- * burada `EvaluationProvider` interfeysini reallaşdıran real LLM provayderi qaytarıla bilər.
- * Sistem promptunda `question.prompt`, `question.criteria` və `EvaluationResult` JSON sxemi
- * ötürülərək eyni strukturlaşdırılmış cavab qaytarılır.
+ * Evaluates a learner's open-ended answer:
+ * 1. If 1..5 Gemini API keys (`GEMINI_API_KEY_1`..`GEMINI_API_KEY_5` or `GEMINI_API_KEY`)
+ *    are configured on the server, uses Gemini AI with automatic multi-key failover.
+ * 2. If NO Gemini keys are configured at all, uses the deterministic local rubric engine
+ *    so local development and demo previews continue working smoothly.
  */
-function getActiveProvider(): EvaluationProvider {
-  // Hazırda etibarlı, deterministik rubrik mühərriki aktivdir:
-  return mockEvaluationProvider;
-}
-
 export async function evaluateUserAnswer(params: {
   module: LearningModule;
   question: QuestionItem;
   answer: string;
 }): Promise<EvaluationResult> {
-  const provider = getActiveProvider();
-  return provider.evaluate(params);
+  const keys = getConfiguredGeminiKeys();
+
+  if (keys.length === 0) {
+    return mockEvaluationProvider.evaluate(params);
+  }
+
+  return evaluateWithGeminiFailover({
+    ...params,
+    keys,
+  });
 }

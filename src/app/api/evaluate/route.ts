@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getQuestionFromModule } from "@/data";
-import { evaluateUserAnswer } from "@/lib/evaluator";
+import {
+  AllGeminiKeysFailedError,
+  evaluateUserAnswer,
+} from "@/lib/evaluator";
+import { getConfiguredGeminiKeys } from "@/lib/evaluator/geminiEvaluator";
 import { EvaluationRequest } from "@/types/rubric";
 
 export async function POST(request: Request) {
@@ -16,14 +20,27 @@ export async function POST(request: Request) {
       typeof answer !== "string"
     ) {
       return NextResponse.json(
-        { error: "Yanlış sorğu formatı: modul, sual və cavab tələb olunur." },
+        {
+          error:
+            "Invalid request: moduleSlug, questionId, and answer are required.",
+        },
         { status: 400 }
       );
     }
 
     if (answer.trim().length === 0) {
       return NextResponse.json(
-        { error: "Zəhmət olmasa yoxlamadan əvvəl cavabınızı daxil edin." },
+        { error: "Please write an answer before checking." },
+        { status: 400 }
+      );
+    }
+
+    if (answer.length > 8000) {
+      return NextResponse.json(
+        {
+          error:
+            "Your answer is too long (maximum 8,000 characters). Please keep it concise.",
+        },
         { status: 400 }
       );
     }
@@ -31,13 +48,16 @@ export async function POST(request: Request) {
     const found = getQuestionFromModule(moduleSlug, questionId);
     if (!found) {
       return NextResponse.json(
-        { error: "Seçilmiş modul və ya sual tapılmadı." },
+        { error: "Selected sub-module or question could not be found." },
         { status: 404 }
       );
     }
 
-    // Təbii analiz keçidi üçün yüngül gecikmə
-    await new Promise((resolve) => setTimeout(resolve, 420));
+    const hasGeminiKeys = getConfiguredGeminiKeys().length > 0;
+    if (!hasGeminiKeys) {
+      // Gentle transition delay when running in local demo fallback mode
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    }
 
     const result = await evaluateUserAnswer({
       module: found.module,
@@ -46,9 +66,22 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(result);
-  } catch {
+  } catch (err) {
+    if (err instanceof AllGeminiKeysFailedError) {
+      return NextResponse.json(
+        {
+          error:
+            "All configured Gemini AI keys are temporarily rate-limited or unavailable. Please wait a few seconds and try again.",
+        },
+        { status: 503 }
+      );
+    }
+
     return NextResponse.json(
-      { error: "Qiymətləndirmə zamanı gözlənilməz server xətası baş verdi." },
+      {
+        error:
+          "Something went wrong while evaluating your answer. Please try again.",
+      },
       { status: 500 }
     );
   }

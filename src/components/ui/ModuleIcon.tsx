@@ -3,12 +3,12 @@ import {
   Boxes,
   Cpu,
   Database,
+  FileCode2,
   FunctionSquare,
   GitBranch,
   Layers,
   ShieldAlert,
   Sparkles,
-  Wand2,
 } from "lucide-react";
 import { ModuleIconName } from "@/types/rubric";
 
@@ -28,14 +28,14 @@ export function ModuleIcon({
       return <FunctionSquare className={className} />;
     case "database":
       return <Database className={className} />;
+    case "file-code":
+      return <FileCode2 className={className} />;
     case "layers":
       return <Layers className={className} />;
     case "shield-alert":
       return <ShieldAlert className={className} />;
     case "sparkles":
       return <Sparkles className={className} />;
-    case "wand-2":
-      return <Wand2 className={className} />;
     case "cpu":
       return <Cpu className={className} />;
     default:

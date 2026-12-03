@@ -15,71 +15,75 @@ export interface EvaluationProvider {
 }
 
 function normalizeText(input: string): string {
-  return input
-    .toLocaleLowerCase("az-AZ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return input.toLowerCase().replace(/\s+/g, " ").trim();
 }
 
 function detectCodeOrSyntaxExample(answer: string): boolean {
   const codeSignals = [
     "`",
     "def ",
-    "class ",
     "return ",
     "yield ",
     "import ",
-    "await ",
-    "async ",
     "try:",
     "except",
     "with ",
     "for ",
+    "while ",
+    "if ",
+    "elif ",
     "==",
     "!=",
-    "->",
+    "//",
+    "%",
     "[]",
     "{}",
-    "self.",
+    ".append(",
+    ".get(",
+    ".items()",
+    ".strip()",
     "print(",
+    "range(",
+    "lambda ",
   ];
   return codeSignals.some((token) => answer.includes(token));
 }
 
-function detectReasoningConnectors(normalized: string): boolean {
+function detectReasoningWords(normalized: string): boolean {
   const connectors = [
-    "çünki",
-    "ona görə",
-    "buna görə",
-    "nəticədə",
-    "məsələn",
-    "əksinə",
-    "fərqli olaraq",
-    "əvəzinə",
-    "səbəb",
-    "lakin",
-    "amma",
+    "because",
+    "since",
+    "therefore",
+    "instead",
+    "whereas",
+    "while",
+    "for example",
+    "such as",
+    "means",
+    "so that",
+    "however",
+    "unlike",
   ];
   return connectors.some((word) => normalized.includes(word));
 }
 
-function resolveVerdict(score: number): EvaluationVerdict {
-  if (score >= 85) return "Əla";
-  if (score >= 65) return "Yaxşı";
-  if (score >= 40) return "İnkişaf Etdirilməli";
-  return "Başlanğıc";
+export function resolveVerdict(score: number): EvaluationVerdict {
+  if (score >= 85) return "Excellent";
+  if (score >= 65) return "Good";
+  if (score >= 40) return "Needs Practice";
+  return "Getting Started";
 }
 
 function buildSummary(verdict: EvaluationVerdict, moduleTitle: string): string {
   switch (verdict) {
-    case "Əla":
-      return `"${moduleTitle}" üzrə cavabınız texniki cəhətdən dəqiq, əsaslandırılmış və rubrik meyarlarına yüksək səviyyədə uyğundur.`;
-    case "Yaxşı":
-      return `Əsas mexanizmi düzgün tutmusunuz. Bir neçə kənar halı (edge-case) və dərin texniki nüansı əlavə etməklə cavabı mükəmməl səviyyəyə çatdıra bilərsiniz.`;
-    case "İnkişaf Etdirilməli":
-      return `Mövzuya dair ilkin təsəvvür var, lakin Python-un daxili işləmə mexanizmi və əsas rubrik meyarlarının bir hissəsi hələ tam açılmayıb.`;
-    case "Başlanğıc":
-      return `Cavab çox qısadır və ya sualın əsas texniki hədəflərini əhatə etmir. Aşağıdakı çatışmayan məqamlara və təkmilləşdirmə tövsiyələrinə nəzər salaraq yenidən yoxlayın.`;
+    case "Excellent":
+      return `Great work! Your explanation for "${moduleTitle}" is accurate, clear, and covers the key rubric points.`;
+    case "Good":
+      return `Solid understanding! You got the core idea right. Adding one or two missing details below will push this answer to 90+.`;
+    case "Needs Practice":
+      return `You are on the right track, though a few important Python concepts from the rubric are still missing. Review the tips below and try again!`;
+    case "Getting Started":
+      return `Your answer is too brief or misses the main Python concepts asked in the prompt. Check "What's Missing" and "How to Improve" below and give it another shot.`;
   }
 }
 
@@ -91,10 +95,9 @@ export const mockEvaluationProvider: EvaluationProvider = {
     const wordCount = words.length;
 
     const hasCodeSignal = detectCodeOrSyntaxExample(trimmed);
-    const hasReasoning = detectReasoningConnectors(normalized);
+    const hasReasoning = detectReasoningWords(normalized);
 
-    // Çox qısa cavabların xüsusi emalı
-    if (wordCount < 5 || trimmed.length < 20) {
+    if (wordCount < 5 || trimmed.length < 18) {
       const breakdown: CriterionScore[] = question.criteria.map((c) => ({
         id: c.id,
         label: c.label,
@@ -105,20 +108,20 @@ export const mockEvaluationProvider: EvaluationProvider = {
 
       return {
         score: Math.min(12, Math.max(4, wordCount * 2)),
-        verdict: "Başlanğıc",
+        verdict: "Getting Started",
         summary:
-          "Cavab təhlil üçün həddindən artıq qısadır. Açıq suallarda həm səbəb-nəticə izahı, həm də qısa Python nümunəsi gözlənilir.",
+          "Your response is very short. Open-ended questions work best when you explain *why* something happens and include a tiny Python example.",
         whatIsRight: [
-          "Suala ilkin cəhd etdiniz — indi fikrinizi texniki arqumentlərlə genişləndirmək vaxtıdır.",
+          "You started an attempt—now expand your thoughts into 3–5 clear sentences.",
         ],
         whatIsMissing: question.criteria.map((c) => c.missingNote),
         howToImprove: [
-          "Ən azı 3-5 cümlə ilə mexanizmin 'nə üçün' belə işlədiyini izah edin.",
+          "Explain how the Python feature works in plain English rather than writing just one or two words.",
           ...question.criteria.slice(0, 2).map((c) => c.improvementTip),
         ],
         criteriaBreakdown: breakdown,
         idealHint: question.idealApproachSummary,
-        evaluatedBy: "mock-rubric-v1",
+        evaluatedBy: "demo-rubric",
         timestamp: new Date().toISOString(),
       };
     }
@@ -134,14 +137,14 @@ export const mockEvaluationProvider: EvaluationProvider = {
     for (const criterion of question.criteria) {
       totalWeight += criterion.weight;
       const matchedKeywords = criterion.keywords.filter((kw) =>
-        normalized.includes(kw.toLocaleLowerCase("az-AZ"))
+        normalized.includes(kw.toLowerCase())
       );
 
       let ratio = 0;
       if (matchedKeywords.length >= 2) {
         ratio = 1;
       } else if (matchedKeywords.length === 1) {
-        ratio = wordCount >= 28 ? 0.85 : 0.68;
+        ratio = wordCount >= 24 ? 0.85 : 0.68;
       }
 
       const earned = Math.round(criterion.weight * ratio);
@@ -167,49 +170,46 @@ export const mockEvaluationProvider: EvaluationProvider = {
       }
     }
 
-    // Struktur və izah dərinliyi bonusu / tənzimləməsi
     const normalizedCriteriaScore =
       totalWeight > 0 ? (rawCriterionPoints / totalWeight) * 88 : 0;
 
     let structureBonus = 0;
-    if (wordCount >= 25) structureBonus += 4;
-    if (wordCount >= 50) structureBonus += 3;
+    if (wordCount >= 22) structureBonus += 4;
+    if (wordCount >= 42) structureBonus += 3;
     if (hasCodeSignal) {
       structureBonus += 3;
       whatIsRight.push(
-        "İzahınızı konkret Python sintaksisi və ya kod ifadələri ilə dəstəkləməyiniz texniki aydınlığı artırır."
+        "Including concrete Python syntax or a short code example makes your explanation much clearer."
       );
     } else {
       howToImprove.push(
-        "Fikrinizi daha inandırıcı etmək üçün 1-2 sətirlik konkret Python kod nümunəsi (məsələn, dəyişən və ya funksiya çağırışı) əlavə edin."
+        "Add a 1–2 line Python snippet (for example, a variable or function call) to illustrate your point."
       );
     }
 
     if (hasReasoning) {
       structureBonus += 2;
-    } else if (wordCount < 30) {
+    } else if (wordCount < 28) {
       howToImprove.push(
-        "Sadəcə tərif yazmaqla kifayətlənməyib 'çünki / nəticədə' bağlayıcıları ilə səbəb-nəticə əlaqəsini açın."
+        "Connect your ideas with cause-and-effect words like 'because', 'so', or 'for example'."
       );
     }
 
-    // Əgər heç bir açar söz tapılmayıbsa amma mətn uzundursa
     if (rawCriterionPoints === 0) {
       whatIsRight.unshift(
-        "Cavabınızı öz sözlərinizlə ifadə etməyə çalışmısınız, lakin bu sualın spesifik Python terminologiyası cavabda əks olunmayıb."
+        "You wrote a thoughtful response, though it didn't yet address the specific Python concepts in this question's rubric."
       );
     }
 
-    // Bütün meyarlar tam ödənilibsə
     if (whatIsMissing.length === 0) {
       whatIsMissing.push(
-        "Əsas rubrik meyarları üzrə ciddi boşluq aşkarlanmadı — bütün kritik nöqtələr əhatə olunub."
+        "No major rubric gaps found—you covered every core point for this question!"
       );
     }
 
     if (howToImprove.length === 0) {
       howToImprove.push(
-        "Cavabınız artıq çox güclüdür; real müsahibədə əlavə olaraq zaman/yaddaş mürəkkəbliyi (Big-O) və ya CPython daxili detallarını qısa vurğulaya bilərsiniz."
+        "Your answer is already very strong! As an extra polish, you can mention common beginner edge cases or performance trade-offs."
       );
     }
 
@@ -236,7 +236,7 @@ export const mockEvaluationProvider: EvaluationProvider = {
       howToImprove,
       criteriaBreakdown,
       idealHint: question.idealApproachSummary,
-      evaluatedBy: "mock-rubric-v1",
+      evaluatedBy: "demo-rubric",
       timestamp: new Date().toISOString(),
     };
   },

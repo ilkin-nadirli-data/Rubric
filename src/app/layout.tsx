@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { AuthProgressProvider } from "@/context/AuthProgressContext";
+import { AuthModal } from "@/components/auth/AuthModal";
 
 export const metadata: Metadata = {
-  title: "Rubric — Açıq Suallar və AI Əsaslı Texniki Feedback Platforması",
+  title: "Rubric — Open-Ended Python Practice & AI Rubric Feedback",
   description:
-    "Python və proqramlaşdırma üzrə açıq suallara cavab yazın, strukturlaşdırılmış rubrik və AI məntiqi ilə dərhal geri bildirim alın.",
+    "Master Python Basics by answering open-ended questions, receiving structured 3-part Gemini AI feedback, earning 0–100 module scores, and unlocking custom completion badges.",
 };
 
 export default function RootLayout({
@@ -15,11 +17,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="az" className="dark">
+    <html lang="en" className="dark">
       <body className="flex min-h-screen flex-col bg-[#090D16] text-slate-100 antialiased">
-        <Navbar />
-        <main className="flex-1 overflow-x-clip">{children}</main>
-        <Footer />
+        <AuthProgressProvider>
+          <Navbar />
+          <AuthModal />
+          <main className="flex-1 overflow-x-clip">{children}</main>
+          <Footer />
+        </AuthProgressProvider>
       </body>
     </html>
   );

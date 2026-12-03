@@ -1,23 +1,24 @@
-export type TrackId = "python" | (string & {});
+export type TrackId = "python-basics" | (string & {});
 
-export type DifficultyLevel = "Başlanğıc" | "Orta" | "İrəli";
+export type DifficultyLevel = "Beginner" | "Core" | "Intermediate";
 
 export type ModuleIconName =
   | "boxes"
   | "git-branch"
-  | "function-square"
   | "database"
-  | "layers"
   | "shield-alert"
   | "sparkles"
-  | "wand-2"
+  | "file-code"
+  | "function-square"
+  | "layers"
   | "cpu";
 
 export interface ConceptCriterion {
   id: string;
   label: string;
-  /** Keywords/phrases (AZ, EN, Python syntax) matched case-insensitively */
+  /** Keywords/phrases matched case-insensitively by the local fallback evaluator */
   keywords: string[];
+  /** Criterion weight out of 100 (all criteria in a question sum to 100) */
   weight: number;
   strengthNote: string;
   missingNote: string;
@@ -40,8 +41,8 @@ export interface LearningModule {
   id: string;
   slug: string;
   order: number;
-  track: TrackId;
-  trackLabel: string;
+  parentTrackSlug: TrackId;
+  parentTrackTitle: string;
   title: string;
   shortDescription: string;
   longDescription: string;
@@ -49,8 +50,20 @@ export interface LearningModule {
   estimatedMinutes: number;
   iconName: ModuleIconName;
   accentVariant: "emerald" | "cyan";
+  badgeTitle: string;
+  badgeDescription: string;
   tags: string[];
   questions: QuestionItem[];
+}
+
+export interface LearningTrack {
+  id: TrackId;
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  badgeTitle: string;
+  subModules: LearningModule[];
 }
 
 export interface CriterionScore {
@@ -62,12 +75,13 @@ export interface CriterionScore {
 }
 
 export type EvaluationVerdict =
-  | "Əla"
-  | "Yaxşı"
-  | "İnkişaf Etdirilməli"
-  | "Başlanğıc";
+  | "Excellent"
+  | "Good"
+  | "Needs Practice"
+  | "Getting Started";
 
 export interface EvaluationResult {
+  /** Overall question score on a 0-100 scale */
   score: number;
   verdict: EvaluationVerdict;
   summary: string;
@@ -76,7 +90,8 @@ export interface EvaluationResult {
   howToImprove: string[];
   criteriaBreakdown: CriterionScore[];
   idealHint: string;
-  evaluatedBy: "mock-rubric-v1" | "llm-api";
+  evaluatedBy: "gemini-ai" | "demo-rubric";
+  keySlotUsed?: number;
   timestamp: string;
 }
 
@@ -84,4 +99,30 @@ export interface EvaluationRequest {
   moduleSlug: string;
   questionId: string;
   answer: string;
+}
+
+export type BadgeTier =
+  | "Mastery"
+  | "Proficient"
+  | "Explorer"
+  | "Finisher"
+  | "In Progress"
+  | "Locked";
+
+export interface ModuleProgressSummary {
+  moduleSlug: string;
+  moduleTitle: string;
+  badgeTitle: string;
+  badgeDescription: string;
+  answeredCount: number;
+  totalQuestions: number;
+  /** Exact completion percentage (0-100) */
+  completionPercent: number;
+  /** Overall sub-module score out of 100 across all questions in the sub-module */
+  scoreOutOf100: number;
+  /** Average score across answered questions only */
+  answeredAverage: number;
+  totalAttempts: number;
+  isCompleted: boolean;
+  badgeTier: BadgeTier;
 }

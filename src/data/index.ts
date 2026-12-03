@@ -1,12 +1,36 @@
-import { LearningModule, QuestionItem } from "@/types/rubric";
-import { pythonModules } from "./pythonModules";
+import { LearningModule, LearningTrack, QuestionItem } from "@/types/rubric";
+import { pythonBasicsPart1 } from "./pythonBasicsPart1";
+import { pythonBasicsPart2 } from "./pythonBasicsPart2";
 
-/**
- * Central module registry.
- * Gələcəkdə yeni istiqamətlər (məsələn: TypeScript, SQL, System Design)
- * əlavə etmək üçün sadəcə yeni modul massivini bura birləşdirmək kifayətdir.
- */
-export const allModules: LearningModule[] = [...pythonModules];
+export const pythonBasicsSubModules: LearningModule[] = [
+  ...pythonBasicsPart1,
+  ...pythonBasicsPart2,
+];
+
+export const pythonBasicsTrack: LearningTrack = {
+  id: "python-basics",
+  slug: "python-basics",
+  title: "Python Basics",
+  subtitle: "7 Guided Sub-Modules • 35 Open-Ended Questions",
+  description:
+    "Build real Python understanding step by step. Explain concepts in plain English, write short code snippets, earn a 0–100 score per sub-module, and unlock custom completion badges.",
+  badgeTitle: "Python Basics Graduate",
+  subModules: pythonBasicsSubModules,
+};
+
+export const allTracks: LearningTrack[] = [pythonBasicsTrack];
+
+export const allModules: LearningModule[] = allTracks.flatMap(
+  (track) => track.subModules
+);
+
+export function getAllTracks(): LearningTrack[] {
+  return allTracks;
+}
+
+export function getTrackBySlug(slug: string): LearningTrack | undefined {
+  return allTracks.find((track) => track.slug === slug);
+}
 
 export function getAllModules(): LearningModule[] {
   return allModules;

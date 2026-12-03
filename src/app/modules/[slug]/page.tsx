@@ -1,3 +1,4 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAllModules, getModuleBySlug } from "@/data";
@@ -19,10 +20,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const mod = getModuleBySlug(slug);
   if (!mod) {
-    return { title: "Modul Tapılmadı — Rubric" };
+    return { title: "Sub-Module Not Found — Rubric" };
   }
   return {
-    title: `${mod.title} — Rubric Python Modulu`,
+    title: `${mod.title} — Python Basics | Rubric`,
     description: mod.shortDescription,
   };
 }
@@ -53,10 +54,18 @@ export default async function ModulePage({ params }: ModulePageProps) {
       : undefined;
 
   return (
-    <ModuleWorkspace
-      module={currentModule}
-      prevModule={prev}
-      nextModule={next}
-    />
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-6xl px-4 py-16 text-center text-sm text-slate-400">
+          Loading sub-module workspace...
+        </div>
+      }
+    >
+      <ModuleWorkspace
+        module={currentModule}
+        prevModule={prev}
+        nextModule={next}
+      />
+    </Suspense>
   );
 }

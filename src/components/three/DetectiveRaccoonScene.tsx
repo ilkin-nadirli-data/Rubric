@@ -39,10 +39,10 @@ function FallbackRaccoonCard() {
         <Search className="h-10 w-10" />
       </div>
       <p className="text-base font-semibold text-slate-100">
-        Rubric Detektiv Yenotu
+        Rubric Detective Raccoon
       </p>
       <p className="mt-1 max-w-xs text-xs text-slate-400">
-        Cavablarınızı sətir-sətir rubrik meyarları üzrə araşdıran rəqəmsal mentor.
+        Your friendly AI mentor that inspects open-ended Python answers line by line.
       </p>
     </div>
   );
@@ -837,11 +837,11 @@ export default function DetectiveRaccoonScene({
           />
         </Canvas>
 
-        {/* Səhnənin altında incə status etiketi */}
+        {/* Subtle bottom scene status pill */}
         <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-slate-800/90 bg-[#111827]/85 px-3.5 py-1.5 text-[11px] font-medium text-slate-300 backdrop-blur-md">
           <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
           <span className="whitespace-nowrap">
-            Detektiv Yenot • Kursor &amp; Scroll-a Həssas 3D Səhnə
+            Detective Raccoon • Interactive 3D Mentor
           </span>
         </div>
       </div>
