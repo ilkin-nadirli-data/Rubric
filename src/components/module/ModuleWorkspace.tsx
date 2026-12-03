@@ -517,6 +517,11 @@ export function ModuleWorkspace({
                     <p className="max-w-2xl text-sm leading-relaxed text-slate-300">
                       {currentResult.summary}
                     </p>
+                    {currentResult.fallbackReason && (
+                      <p className="max-w-2xl rounded-lg border border-slate-700/80 bg-[#090D16]/70 px-3 py-1.5 text-xs text-slate-400">
+                        {currentResult.fallbackReason}
+                      </p>
+                    )}
                   </div>
 
                   {/* Question Score out of 100 */}

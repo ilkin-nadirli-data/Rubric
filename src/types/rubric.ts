@@ -91,7 +91,10 @@ export interface EvaluationResult {
   criteriaBreakdown: CriterionScore[];
   idealHint: string;
   evaluatedBy: "gemini-ai" | "demo-rubric";
+  modelUsed?: string;
   keySlotUsed?: number;
+  /** Non-sensitive explanation shown when Gemini keys fail and local fallback steps in */
+  fallbackReason?: string;
   timestamp: string;
 }
 

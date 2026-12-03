@@ -68,15 +68,16 @@ export async function POST(request: Request) {
     return NextResponse.json(result);
   } catch (err) {
     if (err instanceof AllGeminiKeysFailedError) {
+      // Reached only when RUBRIC_STRICT_AI_ONLY="true" is explicitly enabled
       return NextResponse.json(
         {
-          error:
-            "All configured Gemini AI keys are temporarily rate-limited or unavailable. Please wait a few seconds and try again.",
+          error: err.userSummary,
         },
         { status: 503 }
       );
     }
 
+    console.error("[Rubric /api/evaluate] Unexpected error:", err);
     return NextResponse.json(
       {
         error:

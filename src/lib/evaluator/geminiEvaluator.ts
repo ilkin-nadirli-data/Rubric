@@ -9,16 +9,47 @@ import { resolveVerdict } from "./mockEvaluator";
 
 export interface GeminiKeyEntry {
   slot: number;
+  envName: string;
   apiKey: string;
+}
+
+export type GeminiFailureCategory =
+  | "invalid_api_key"
+  | "permission_or_billing"
+  | "rate_limit_or_quota"
+  | "model_zero_quota"
+  | "model_not_found"
+  | "invalid_request_or_schema"
+  | "timeout"
+  | "server_or_network"
+  | "malformed_output";
+
+export interface GeminiAttemptDiagnostic {
+  slot: number;
+  envName: string;
+  model: string;
+  httpStatus?: number;
+  googleStatus?: string;
+  category: GeminiFailureCategory;
+  sanitizedMessage: string;
 }
 
 export class AllGeminiKeysFailedError extends Error {
   public readonly attemptedSlots: number[];
+  public readonly diagnostics: GeminiAttemptDiagnostic[];
+  public readonly userSummary: string;
 
-  constructor(message: string, attemptedSlots: number[]) {
+  constructor(
+    message: string,
+    attemptedSlots: number[],
+    diagnostics: GeminiAttemptDiagnostic[],
+    userSummary: string
+  ) {
     super(message);
     this.name = "AllGeminiKeysFailedError";
     this.attemptedSlots = attemptedSlots;
+    this.diagnostics = diagnostics;
+    this.userSummary = userSummary;
   }
 }
 
@@ -28,40 +59,112 @@ export class AllGeminiKeysFailedError extends Error {
 let roundRobinCursor = 0;
 const slotCooldownUntil = new Map<number, number>();
 
-const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
+/**
+ * Current Gemini models tried in order if a model-specific quota/404 occurs on a valid key.
+ * `gemini-3.5-flash-lite` is prioritized first for fast serverless latency and generous Free-Tier RPM,
+ * followed by `gemini-4-hydrogen` and `gemini-3.1-flash-lite`.
+ */
+const DEFAULT_FALLBACK_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-4-hydrogen",
+  "gemini-3.1-flash-lite",
+] as const;
+
+const PER_ATTEMPT_TIMEOUT_MS = 7_000;
+
+/**
+ * Cleans accidental surrounding quotes, `KEY=` prefixes, whitespace, and placeholder strings
+ * often pasted into cloud environment variable dashboards.
+ */
+function sanitizeEnvKeyValue(
+  rawValue: string | undefined,
+  envName: string
+): string | null {
+  if (!rawValue) return null;
+  let cleaned = rawValue.trim();
+  if (!cleaned) return null;
+
+  // Strip accidental `GEMINI_API_KEY_1=...` prefix if pasted with variable name
+  if (cleaned.startsWith(`${envName}=`)) {
+    cleaned = cleaned.slice(envName.length + 1).trim();
+  }
+
+  // Strip surrounding single or double quotes
+  if (
+    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+    (cleaned.startsWith("'") && cleaned.endsWith("'"))
+  ) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+
+  if (!cleaned || cleaned.length < 12) return null;
+
+  const lower = cleaned.toLowerCase();
+  const placeholderSignals = [
+    "your_api_key",
+    "your-api-key",
+    "your_key",
+    "replace-with",
+    "replace_me",
+    "insert_key",
+    "<your",
+    "undefined",
+    "null",
+    "xxxx",
+  ];
+  if (placeholderSignals.some((token) => lower.includes(token))) {
+    return null;
+  }
+
+  return cleaned;
+}
 
 /**
  * Collects up to 5 primary keys (`GEMINI_API_KEY_1`..`GEMINI_API_KEY_5`),
- * plus `GEMINI_API_KEY` as a fallback if provided and distinct.
- * Keys are strictly server-side and never exposed to the client.
+ * plus `GEMINI_API_KEY` or `GOOGLE_API_KEY` as fallbacks if provided and distinct.
+ * Keys are strictly server-side and never exposed to the client or logs.
  */
 export function getConfiguredGeminiKeys(): GeminiKeyEntry[] {
   const entries: GeminiKeyEntry[] = [];
   const seenKeys = new Set<string>();
 
-  const numberedVars = [
-    { slot: 1, value: process.env.GEMINI_API_KEY_1 },
-    { slot: 2, value: process.env.GEMINI_API_KEY_2 },
-    { slot: 3, value: process.env.GEMINI_API_KEY_3 },
-    { slot: 4, value: process.env.GEMINI_API_KEY_4 },
-    { slot: 5, value: process.env.GEMINI_API_KEY_5 },
+  const candidates: Array<{ slot: number; envName: string; raw?: string }> = [
+    { slot: 1, envName: "GEMINI_API_KEY_1", raw: process.env.GEMINI_API_KEY_1 },
+    { slot: 2, envName: "GEMINI_API_KEY_2", raw: process.env.GEMINI_API_KEY_2 },
+    { slot: 3, envName: "GEMINI_API_KEY_3", raw: process.env.GEMINI_API_KEY_3 },
+    { slot: 4, envName: "GEMINI_API_KEY_4", raw: process.env.GEMINI_API_KEY_4 },
+    { slot: 5, envName: "GEMINI_API_KEY_5", raw: process.env.GEMINI_API_KEY_5 },
+    { slot: 6, envName: "GEMINI_API_KEY", raw: process.env.GEMINI_API_KEY },
+    { slot: 7, envName: "GOOGLE_API_KEY", raw: process.env.GOOGLE_API_KEY },
   ];
 
-  for (const item of numberedVars) {
-    const trimmed = item.value?.trim();
-    if (trimmed && !seenKeys.has(trimmed)) {
-      seenKeys.add(trimmed);
-      entries.push({ slot: item.slot, apiKey: trimmed });
+  for (const item of candidates) {
+    const cleaned = sanitizeEnvKeyValue(item.raw, item.envName);
+    if (cleaned && !seenKeys.has(cleaned)) {
+      seenKeys.add(cleaned);
+      entries.push({
+        slot: item.slot,
+        envName: item.envName,
+        apiKey: cleaned,
+      });
     }
   }
 
-  const singleFallback = process.env.GEMINI_API_KEY?.trim();
-  if (singleFallback && !seenKeys.has(singleFallback)) {
-    seenKeys.add(singleFallback);
-    entries.push({ slot: entries.length + 1, apiKey: singleFallback });
-  }
-
   return entries;
+}
+
+export function getCandidateModels(): string[] {
+  const configured = process.env.GEMINI_MODEL?.trim();
+  const list: string[] = [];
+  if (configured) {
+    list.push(configured.replace(/^['"]|['"]$/g, "").trim());
+  }
+  for (const m of DEFAULT_FALLBACK_MODELS) {
+    if (!list.includes(m)) {
+      list.push(m);
+    }
+  }
+  return list;
 }
 
 function buildAttemptOrder(keys: GeminiKeyEntry[]): GeminiKeyEntry[] {
@@ -71,7 +174,6 @@ function buildAttemptOrder(keys: GeminiKeyEntry[]): GeminiKeyEntry[] {
   const start = roundRobinCursor % keys.length;
   const rotated = [...keys.slice(start), ...keys.slice(0, start)];
 
-  // Advance cursor so concurrent/subsequent calls spread load across all 5 keys
   roundRobinCursor = (start + 1) % keys.length;
 
   const ready: GeminiKeyEntry[] = [];
@@ -86,43 +188,286 @@ function buildAttemptOrder(keys: GeminiKeyEntry[]): GeminiKeyEntry[] {
     }
   }
 
-  // Try healthy keys first; still fall back to cooled keys before giving up completely
   return [...ready, ...coolingDown];
 }
 
-function classifyErrorCooldown(err: unknown): {
-  reason: string;
+function redactSecretFromText(text: string, secret: string): string {
+  if (!text) return "";
+  let safe = text;
+  if (secret && secret.length >= 6) {
+    safe = safe.split(secret).join("[REDACTED_KEY]");
+  }
+  // Also redact any AIza... style key pattern if echoed by upstream errors
+  safe = safe.replace(/AIza[0-9A-Za-z\-_]{15,}/g, "[REDACTED_KEY]");
+  return safe.slice(0, 280);
+}
+
+/**
+ * Unwraps `@google/genai` APIError payloads, including JSON-array error bodies
+ * (`[{ "error": { "code": 400, "message": "...", "status": "..." } }]`) where
+ * `@google/genai` leaves `err.message` generic (`400 API error occurred: ...`)
+ * and stores the real Google RPC error details inside `err.body`.
+ */
+export function extractGeminiErrorDiagnostics(
+  err: unknown,
+  entry: GeminiKeyEntry,
+  model: string
+): {
+  diagnostic: GeminiAttemptDiagnostic;
   cooldownMs: number;
+  shouldTryNextModelOnSameKey: boolean;
 } {
-  const message =
-    err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
-  const status =
-    typeof err === "object" && err !== null && "status" in err
-      ? Number((err as { status?: unknown }).status)
-      : undefined;
+  let httpStatus: number | undefined;
+  let googleStatus: string | undefined;
+  let extractedMessage = "";
 
+  if (typeof err === "object" && err !== null) {
+    const maybeStatus =
+      (err as { status?: unknown }).status ??
+      (err as { statusCode?: unknown }).statusCode;
+    if (typeof maybeStatus === "number" && Number.isFinite(maybeStatus)) {
+      httpStatus = maybeStatus;
+    }
+
+    const rawBody = (err as { body?: unknown }).body;
+    if (typeof rawBody === "string" && rawBody.trim().length > 0) {
+      try {
+        const parsedBody = JSON.parse(rawBody) as unknown;
+        const rootObj = Array.isArray(parsedBody) ? parsedBody[0] : parsedBody;
+        if (typeof rootObj === "object" && rootObj !== null) {
+          const errObj =
+            "error" in rootObj &&
+            typeof (rootObj as { error?: unknown }).error === "object" &&
+            (rootObj as { error?: unknown }).error !== null
+              ? ((rootObj as { error: Record<string, unknown> }).error)
+              : (rootObj as Record<string, unknown>);
+
+          if (typeof errObj.message === "string") {
+            extractedMessage = errObj.message;
+          }
+          if (typeof errObj.status === "string") {
+            googleStatus = errObj.status;
+          }
+          if (!httpStatus && typeof errObj.code === "number") {
+            httpStatus = errObj.code;
+          }
+          if (Array.isArray(errObj.details)) {
+            const reasons = errObj.details
+              .map((d) =>
+                typeof d === "object" && d !== null && "reason" in d
+                  ? String((d as { reason?: unknown }).reason)
+                  : ""
+              )
+              .filter(Boolean);
+            if (reasons.length > 0) {
+              extractedMessage = `${extractedMessage} (${reasons.join(", ")})`.trim();
+            }
+          }
+        }
+      } catch {
+        extractedMessage = rawBody.slice(0, 220);
+      }
+    }
+  }
+
+  if (!extractedMessage) {
+    extractedMessage =
+      err instanceof Error ? err.message : String(err ?? "Unknown error");
+  }
+
+  const sanitizedMessage = redactSecretFromText(extractedMessage, entry.apiKey);
+  const lower = `${googleStatus ?? ""} ${sanitizedMessage}`.toLowerCase();
+
+  // 1. Invalid / revoked / malformed API key (often HTTP 400 API_KEY_INVALID or 401)
   if (
-    status === 429 ||
-    message.includes("429") ||
-    message.includes("rate limit") ||
-    message.includes("quota") ||
-    message.includes("resource_exhausted")
+    httpStatus === 401 ||
+    lower.includes("api_key_invalid") ||
+    lower.includes("api key not valid") ||
+    lower.includes("api_key_expired") ||
+    lower.includes("unauthenticated") ||
+    lower.includes("invalid api key")
   ) {
-    return { reason: "rate_limit_or_quota", cooldownMs: 60_000 };
+    return {
+      diagnostic: {
+        slot: entry.slot,
+        envName: entry.envName,
+        model,
+        httpStatus,
+        googleStatus,
+        category: "invalid_api_key",
+        sanitizedMessage,
+      },
+      cooldownMs: 300_000,
+      shouldTryNextModelOnSameKey: false,
+    };
+  }
+
+  // 2. Model not found / unsupported on endpoint (HTTP 404)
+  if (
+    httpStatus === 404 ||
+    lower.includes("not_found") ||
+    lower.includes("is not found") ||
+    lower.includes("not supported for")
+  ) {
+    return {
+      diagnostic: {
+        slot: entry.slot,
+        envName: entry.envName,
+        model,
+        httpStatus,
+        googleStatus,
+        category: "model_not_found",
+        sanitizedMessage,
+      },
+      cooldownMs: 0,
+      shouldTryNextModelOnSameKey: true,
+    };
+  }
+
+  // 3. Rate limit or Quota Exhausted (HTTP 429)
+  if (
+    httpStatus === 429 ||
+    lower.includes("429") ||
+    lower.includes("rate limit") ||
+    lower.includes("quota") ||
+    lower.includes("resource_exhausted")
+  ) {
+    // If a specific frontier model has `limit: 0` on Free Tier, try a lighter model on the same key!
+    const isZeroModelQuota =
+      lower.includes("limit: 0") || lower.includes("free_tier");
+    return {
+      diagnostic: {
+        slot: entry.slot,
+        envName: entry.envName,
+        model,
+        httpStatus: httpStatus ?? 429,
+        googleStatus,
+        category: isZeroModelQuota ? "model_zero_quota" : "rate_limit_or_quota",
+        sanitizedMessage,
+      },
+      cooldownMs: isZeroModelQuota ? 5_000 : 60_000,
+      shouldTryNextModelOnSameKey: isZeroModelQuota,
+    };
+  }
+
+  // 4. Permission / billing / region restriction (HTTP 403)
+  if (
+    httpStatus === 403 ||
+    lower.includes("permission_denied") ||
+    lower.includes("billing") ||
+    lower.includes("location is not supported")
+  ) {
+    return {
+      diagnostic: {
+        slot: entry.slot,
+        envName: entry.envName,
+        model,
+        httpStatus: httpStatus ?? 403,
+        googleStatus,
+        category: "permission_or_billing",
+        sanitizedMessage,
+      },
+      cooldownMs: 120_000,
+      shouldTryNextModelOnSameKey: true,
+    };
+  }
+
+  // 5. Bad Request / Schema rejection (HTTP 400 non-key error)
+  if (httpStatus === 400 || lower.includes("invalid_argument")) {
+    return {
+      diagnostic: {
+        slot: entry.slot,
+        envName: entry.envName,
+        model,
+        httpStatus: httpStatus ?? 400,
+        googleStatus,
+        category: "invalid_request_or_schema",
+        sanitizedMessage,
+      },
+      cooldownMs: 10_000,
+      shouldTryNextModelOnSameKey: true,
+    };
+  }
+
+  // 6. Timeout / Abort
+  if (
+    lower.includes("timeout") ||
+    lower.includes("aborted") ||
+    lower.includes("deadline")
+  ) {
+    return {
+      diagnostic: {
+        slot: entry.slot,
+        envName: entry.envName,
+        model,
+        httpStatus,
+        googleStatus,
+        category: "timeout",
+        sanitizedMessage,
+      },
+      cooldownMs: 15_000,
+      shouldTryNextModelOnSameKey: false,
+    };
+  }
+
+  // 7. Malformed model JSON output
+  if (
+    lower.includes("empty model output") ||
+    lower.includes("unexpected token") ||
+    lower.includes("json")
+  ) {
+    return {
+      diagnostic: {
+        slot: entry.slot,
+        envName: entry.envName,
+        model,
+        httpStatus,
+        googleStatus,
+        category: "malformed_output",
+        sanitizedMessage,
+      },
+      cooldownMs: 5_000,
+      shouldTryNextModelOnSameKey: true,
+    };
+  }
+
+  // 8. Upstream 5xx or network error
+  return {
+    diagnostic: {
+      slot: entry.slot,
+      envName: entry.envName,
+      model,
+      httpStatus,
+      googleStatus,
+      category: "server_or_network",
+      sanitizedMessage,
+    },
+    cooldownMs: 15_000,
+    shouldTryNextModelOnSameKey: false,
+  };
+}
+
+function summarizeDiagnosticsForUser(
+  diagnostics: GeminiAttemptDiagnostic[]
+): string {
+  const categories = new Set(diagnostics.map((d) => d.category));
+
+  if (categories.size === 1 && categories.has("invalid_api_key")) {
+    return "Configured Gemini API keys were rejected as invalid (check GEMINI_API_KEY_1..5 in Netlify Environment Variables) — graded seamlessly with Rubric's built-in engine.";
   }
 
   if (
-    status === 401 ||
-    status === 403 ||
-    message.includes("api key not valid") ||
-    message.includes("permission_denied") ||
-    message.includes("unauthenticated") ||
-    message.includes("invalid api key")
+    categories.has("rate_limit_or_quota") ||
+    categories.has("model_zero_quota")
   ) {
-    return { reason: "auth_or_invalid_key", cooldownMs: 300_000 };
+    return "Gemini AI keys are temporarily at their rate/quota limit — graded seamlessly with Rubric's built-in engine.";
   }
 
-  return { reason: "transient_or_parse_failure", cooldownMs: 15_000 };
+  if (categories.has("permission_or_billing")) {
+    return "Gemini API reported a permission or regional restriction on the configured keys — graded seamlessly with Rubric's built-in engine.";
+  }
+
+  return "Gemini AI was temporarily unreachable — graded seamlessly with Rubric's built-in engine.";
 }
 
 const EVALUATION_RESPONSE_SCHEMA = {
@@ -206,7 +551,8 @@ function sanitizeStringList(value: unknown, fallback: string): string[] {
 function parseAndValidateOutput(
   rawText: string | null | undefined,
   question: QuestionItem,
-  slot: number
+  slot: number,
+  modelUsed: string
 ): EvaluationResult {
   if (!rawText || typeof rawText !== "string") {
     throw new Error("Empty model output_text");
@@ -218,7 +564,15 @@ function parseAndValidateOutput(
     .replace(/\s*```$/i, "")
     .trim();
 
-  const parsed = JSON.parse(stripped) as RawGeminiEvaluation;
+  // Extract outermost JSON object if the model included surrounding prose
+  const firstBrace = stripped.indexOf("{");
+  const lastBrace = stripped.lastIndexOf("}");
+  const jsonCandidate =
+    firstBrace !== -1 && lastBrace > firstBrace
+      ? stripped.slice(firstBrace, lastBrace + 1)
+      : stripped;
+
+  const parsed = JSON.parse(jsonCandidate) as RawGeminiEvaluation;
 
   const rawCriteria = Array.isArray(parsed.criteriaScores)
     ? parsed.criteriaScores
@@ -303,6 +657,7 @@ function parseAndValidateOutput(
     criteriaBreakdown,
     idealHint,
     evaluatedBy: "gemini-ai",
+    modelUsed,
     keySlotUsed: slot,
     timestamp: new Date().toISOString(),
   };
@@ -315,10 +670,11 @@ export async function evaluateWithGeminiFailover(params: {
   keys: GeminiKeyEntry[];
 }): Promise<EvaluationResult> {
   const { module, question, answer, keys } = params;
-  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+  const candidateModels = getCandidateModels();
 
   const orderedKeys = buildAttemptOrder(keys);
   const attemptedSlots: number[] = [];
+  const diagnostics: GeminiAttemptDiagnostic[] = [];
 
   const criteriaSpec = question.criteria
     .map(
@@ -350,42 +706,79 @@ export async function evaluateWithGeminiFailover(params: {
     .filter(Boolean)
     .join("\n\n");
 
+  // Budget overall wall-clock time (~8.5s) so serverless functions never hit a hard gateway 504
+  const overallDeadlineMs = Date.now() + 8_500;
+
   for (const entry of orderedKeys) {
+    if (Date.now() >= overallDeadlineMs && diagnostics.length > 0) {
+      break;
+    }
+
     attemptedSlots.push(entry.slot);
-    try {
-      const ai = new GoogleGenAI({ apiKey: entry.apiKey });
-      const interaction = await ai.interactions.create({
-        model,
-        system_instruction: systemInstruction,
-        input: promptInput,
-        store: false,
-        response_format: {
-          type: "text",
-          mime_type: "application/json",
-          schema: EVALUATION_RESPONSE_SCHEMA,
-        },
-      });
+    const ai = new GoogleGenAI({ apiKey: entry.apiKey });
 
-      const result = parseAndValidateOutput(
-        interaction.output_text,
-        question,
-        entry.slot
+    for (const model of candidateModels) {
+      const remainingMs = Math.max(
+        2_000,
+        Math.min(PER_ATTEMPT_TIMEOUT_MS, overallDeadlineMs - Date.now())
       );
 
-      // Clear any previous cooldown on this key slot
-      slotCooldownUntil.delete(entry.slot);
-      return result;
-    } catch (err) {
-      const { reason, cooldownMs } = classifyErrorCooldown(err);
-      slotCooldownUntil.set(entry.slot, Date.now() + cooldownMs);
-      console.warn(
-        `[Rubric Gemini Failover] Key slot #${entry.slot} failed (${reason}). Rotating to next key if available.`
-      );
+      try {
+        const interaction = await ai.interactions.create(
+          {
+            model,
+            system_instruction: systemInstruction,
+            input: promptInput,
+            store: false,
+            automatic_continuation: false,
+            response_format: {
+              type: "text",
+              mime_type: "application/json",
+              schema: EVALUATION_RESPONSE_SCHEMA,
+            },
+          },
+          {
+            timeout: remainingMs,
+            maxRetries: 0,
+          }
+        );
+
+        const result = parseAndValidateOutput(
+          interaction.output_text,
+          question,
+          entry.slot,
+          model
+        );
+
+        slotCooldownUntil.delete(entry.slot);
+        return result;
+      } catch (err) {
+        const { diagnostic, cooldownMs, shouldTryNextModelOnSameKey } =
+          extractGeminiErrorDiagnostics(err, entry, model);
+
+        diagnostics.push(diagnostic);
+
+        console.warn(
+          `[Rubric Gemini Failover] Slot #${diagnostic.slot} (${diagnostic.envName}) model="${diagnostic.model}" failed: HTTP ${diagnostic.httpStatus ?? "N/A"} [${diagnostic.category}] ${diagnostic.sanitizedMessage}`
+        );
+
+        if (cooldownMs > 0) {
+          slotCooldownUntil.set(entry.slot, Date.now() + cooldownMs);
+        }
+
+        if (!shouldTryNextModelOnSameKey || Date.now() >= overallDeadlineMs) {
+          break;
+        }
+      }
     }
   }
 
+  const userSummary = summarizeDiagnosticsForUser(diagnostics);
+
   throw new AllGeminiKeysFailedError(
-    "All configured Gemini API keys failed or hit rate limits.",
-    attemptedSlots
+    `All ${attemptedSlots.length} configured Gemini key(s) failed across ${diagnostics.length} attempt(s).`,
+    attemptedSlots,
+    diagnostics,
+    userSummary
   );
 }
