@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -27,6 +27,10 @@ import {
 } from "@/types/rubric";
 import { ModuleIcon } from "@/components/ui/ModuleIcon";
 import { useAuthProgress } from "@/context/AuthProgressContext";
+import {
+  emitEvaluationReaction,
+  emitTypingEncouragement,
+} from "@/lib/companionReactions";
 import { computeModuleProgress } from "@/lib/progressStorage";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +62,17 @@ export function ModuleWorkspace({
   >({});
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const typingDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTypingEncourageAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => {
+      if (typingDebounceRef.current) {
+        clearTimeout(typingDebounceRef.current);
+      }
+    };
+  }, []);
 
   // Respect `?q=1..5` query param when jumping directly to a question
   useEffect(() => {
@@ -126,6 +141,7 @@ export function ModuleWorkspace({
         answer: currentAnswer,
         result: evaluation,
       });
+      emitEvaluationReaction(evaluation.score);
     } catch {
       setErrorMsg("Could not reach the evaluation server. Please try again.");
     } finally {
@@ -427,11 +443,26 @@ export function ModuleWorkspace({
               rows={7}
               value={currentAnswer}
               onChange={(e) => {
+                const nextVal = e.target.value;
                 setErrorMsg(null);
                 setDraftAnswers((prev) => ({
                   ...prev,
-                  [activeQuestion.id]: e.target.value,
+                  [activeQuestion.id]: nextVal,
                 }));
+
+                // Debounced & politely throttled companion encouragement ("Keep going!")
+                if (typingDebounceRef.current) {
+                  clearTimeout(typingDebounceRef.current);
+                }
+                if (nextVal.trim().length >= 14) {
+                  typingDebounceRef.current = setTimeout(() => {
+                    const now = Date.now();
+                    if (now - lastTypingEncourageAtRef.current >= 16_000) {
+                      lastTypingEncourageAtRef.current = now;
+                      emitTypingEncouragement();
+                    }
+                  }, 850);
+                }
               }}
               onKeyDown={(e) => {
                 if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {

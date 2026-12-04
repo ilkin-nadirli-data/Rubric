@@ -60,6 +60,8 @@ export function HeroSection() {
 
   return (
     <section
+      id="rubric-hero"
+      data-rubric-hero="true"
       ref={heroRef}
       className="relative overflow-x-clip border-b border-slate-800/70 pb-16 pt-10 sm:pb-24 sm:pt-14 lg:pb-28 lg:pt-16"
     >

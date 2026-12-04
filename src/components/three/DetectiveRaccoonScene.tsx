@@ -5,13 +5,14 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Float, RoundedBox, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
 import { Search } from "lucide-react";
+import { CompanionMood } from "@/lib/companionReactions";
 
 interface DetectiveRaccoonSceneProps {
   /** 0..1 hero scroll progress (pin: false) */
   scrollProgress?: number;
 }
 
-class SceneErrorBoundary extends Component<
+export class SceneErrorBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },
   { hasError: boolean }
 > {
@@ -48,10 +49,14 @@ function FallbackRaccoonCard() {
   );
 }
 
-function DetectiveRaccoonCharacter({
+export function DetectiveRaccoonCharacter({
   scrollProgress = 0,
+  compact = false,
+  mood = "idle",
 }: {
-  scrollProgress: number;
+  scrollProgress?: number;
+  compact?: boolean;
+  mood?: CompanionMood;
 }) {
   const characterRef = useRef<THREE.Group>(null);
   const headGroupRef = useRef<THREE.Group>(null);
@@ -82,12 +87,23 @@ function DetectiveRaccoonCharacter({
     const pointerX = state.pointer.x;
     const pointerY = state.pointer.y;
 
-    // Bütöv personaj: kursor + scroll-a həssas yumşaq dönmə və nəfəsalma
+    // Whole character: pointer + scroll-aware gentle rotation and breathing
     if (characterRef.current) {
+      const moodBounce =
+        mood === "celebrating"
+          ? Math.abs(Math.sin(t * 7.2)) * 0.11
+          : mood === "encouraging"
+            ? Math.sin(t * 4.5) * 0.045
+            : 0;
+      const basePosY = compact ? -0.52 : -0.58;
       const targetRotY =
-        -0.22 + pointerX * 0.32 + scrollProgress * 0.55 + Math.sin(t * 0.8) * 0.05;
+        (compact ? -0.14 : -0.22) +
+        pointerX * (compact ? 0.22 : 0.32) +
+        scrollProgress * 0.55 +
+        Math.sin(t * 0.8) * 0.05;
       const targetRotX = -pointerY * 0.1 + scrollProgress * 0.12;
-      const targetPosY = -0.58 + Math.sin(t * 1.8) * 0.035 - scrollProgress * 0.12;
+      const targetPosY =
+        basePosY + Math.sin(t * 1.8) * 0.035 - scrollProgress * 0.12 + moodBounce;
 
       characterRef.current.rotation.y = THREE.MathUtils.damp(
         characterRef.current.rotation.y,
@@ -166,9 +182,16 @@ function DetectiveRaccoonCharacter({
       tailGroupRef.current.rotation.z = Math.cos(t * 1.6) * 0.06;
     }
 
-    // Böyüdücü şüşə tutan sağ qolun araşdırma hərəkəti
+    // Right arm holding the magnifying glass
     if (rightArmRef.current) {
-      const armTargetX = -0.58 + Math.sin(t * 1.5) * 0.08 - scrollProgress * 0.18;
+      const moodWave =
+        mood === "celebrating"
+          ? -0.25 + Math.sin(t * 8) * 0.18
+          : mood === "encouraging"
+            ? -0.12 + Math.sin(t * 5) * 0.12
+            : 0;
+      const armTargetX =
+        -0.58 + Math.sin(t * 1.5) * 0.08 - scrollProgress * 0.18 + moodWave;
       const armTargetY = 0.18 + pointerX * 0.12;
       rightArmRef.current.rotation.x = THREE.MathUtils.damp(
         rightArmRef.current.rotation.x,
@@ -199,7 +222,8 @@ function DetectiveRaccoonCharacter({
 
   return (
     <group ref={characterRef} position={[0, -0.58, 0]}>
-      {/* Texnoloji Holoqrafik Platforma */}
+      {/* Tech Holo Pedestal (hidden in compact floating companion mode) */}
+      {!compact && (
       <group position={[0, -0.52, 0]}>
         <mesh receiveShadow>
           <cylinderGeometry args={[1.18, 1.32, 0.14, 48]} />
@@ -235,6 +259,7 @@ function DetectiveRaccoonCharacter({
           />
         </mesh>
       </group>
+      )}
 
       {/* Ayaqlar / Detektiv Çəkmələri */}
       <group position={[0, -0.34, 0]}>
@@ -699,7 +724,8 @@ function DetectiveRaccoonCharacter({
         </group>
       </group>
 
-      {/* Ətrafda üzən Holoqrafik İpucu Fiqurları */}
+      {/* Orbiting Holo Clue Shapes (hidden in compact floating companion mode) */}
+      {!compact && (
       <group ref={holoOrbitRef} position={[0, 0.55, 0]}>
         <Float speed={2.2} rotationIntensity={0.8} floatIntensity={0.5}>
           <mesh position={[1.08, 0.42, 0.28]}>
@@ -736,6 +762,7 @@ function DetectiveRaccoonCharacter({
           </mesh>
         </Float>
       </group>
+      )}
     </group>
   );
 }
