@@ -16,15 +16,16 @@ const MiniRaccoonCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center">
+      <div className="pointer-events-none flex h-full w-full items-center justify-center">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-400" />
       </div>
     ),
   }
 );
 
-const EDGE_MARGIN = 14;
-const TOP_NAV_SAFE_MARGIN = 74;
+const EDGE_MARGIN = 12;
+const INITIAL_CORNER_OFFSET = 24;
+const NAVBAR_TOP_OFFSET = 72; // Keeps draggable orb clear of the 64px sticky navbar
 
 const TAP_QUIPS = [
   "Keep going!",
@@ -38,23 +39,34 @@ function getWidgetSize(): number {
   return window.innerWidth >= 640 ? 104 : 90;
 }
 
-function clampPosition(
+function clampToViewport(
   x: number,
   y: number,
   size: number
 ): { x: number; y: number } {
   if (typeof window === "undefined") {
-    return { x: 20, y: 20 };
+    return { x: 24, y: 24 };
   }
   const maxX = Math.max(EDGE_MARGIN, window.innerWidth - size - EDGE_MARGIN);
   const maxY = Math.max(
-    TOP_NAV_SAFE_MARGIN,
+    NAVBAR_TOP_OFFSET,
     window.innerHeight - size - EDGE_MARGIN
   );
   return {
     x: Math.min(Math.max(EDGE_MARGIN, x), maxX),
-    y: Math.min(Math.max(TOP_NAV_SAFE_MARGIN, y), maxY),
+    y: Math.min(Math.max(NAVBAR_TOP_OFFSET, y), maxY),
   };
+}
+
+function getDefaultBottomRightPosition(size: number): { x: number; y: number } {
+  if (typeof window === "undefined") {
+    return { x: 24, y: 24 };
+  }
+  return clampToViewport(
+    window.innerWidth - size - INITIAL_CORNER_OFFSET,
+    window.innerHeight - size - INITIAL_CORNER_OFFSET,
+    size
+  );
 }
 
 export function FloatingRaccoonCompanion() {
@@ -65,10 +77,14 @@ export function FloatingRaccoonCompanion() {
   const [position, setPosition] = useState<{ x: number; y: number } | null>(
     null
   );
+  const [viewportWidth, setViewportWidth] = useState(1280);
   const [isDragging, setIsDragging] = useState(false);
 
   const [bubbleText, setBubbleText] = useState<string | null>(null);
   const [mood, setMood] = useState<CompanionMood>("idle");
+
+  // Remembers whether the user manually dragged the raccoon so resize keeps bottom-right anchor until dragged
+  const hasUserDraggedRef = useRef(false);
 
   const dragStateRef = useRef<{
     pointerId: number | null;
@@ -90,7 +106,11 @@ export function FloatingRaccoonCompanion() {
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showReaction = useCallback(
-    (text: string, nextMood: CompanionMood = "encouraging", durationMs = 3400) => {
+    (
+      text: string,
+      nextMood: CompanionMood = "encouraging",
+      durationMs = 3400
+    ) => {
       if (hideTimerRef.current) {
         clearTimeout(hideTimerRef.current);
       }
@@ -105,20 +125,17 @@ export function FloatingRaccoonCompanion() {
     []
   );
 
-  // Initialize & keep position clamped inside viewport bounds on resize
+  // Initialize cleanly at bottom-right (bottom: 24px, right: 24px) & re-clamp on window resize
   useEffect(() => {
     function syncViewportBounds() {
       const size = getWidgetSize();
       setWidgetSize(size);
+      setViewportWidth(window.innerWidth);
       setPosition((prev) => {
-        if (!prev) {
-          return clampPosition(
-            window.innerWidth - size - 22,
-            window.innerHeight - size - 24,
-            size
-          );
+        if (!prev || !hasUserDraggedRef.current) {
+          return getDefaultBottomRightPosition(size);
         }
-        return clampPosition(prev.x, prev.y, size);
+        return clampToViewport(prev.x, prev.y, size);
       });
     }
 
@@ -129,24 +146,26 @@ export function FloatingRaccoonCompanion() {
     };
   }, []);
 
-  // Show only after scrolling past the Hero section (when #rubric-hero exists on the page)
+  // Toggle visibility ONLY based on scrolling past Hero — never resets `position`
   useEffect(() => {
     function evaluateHeroVisibility() {
       const heroEl = document.getElementById("rubric-hero");
       if (!heroEl) {
-        // Sub-pages (/modules/[slug], /tracks/..., /profile) have no Hero 3D raccoon
         setIsPastHero(true);
         return;
       }
 
       const rect = heroEl.getBoundingClientRect();
-      // Appear smoothly once the Hero section scrolls mostly above the viewport
       setIsPastHero(rect.bottom <= 115);
     }
 
     evaluateHeroVisibility();
-    window.addEventListener("scroll", evaluateHeroVisibility, { passive: true });
-    window.addEventListener("resize", evaluateHeroVisibility, { passive: true });
+    window.addEventListener("scroll", evaluateHeroVisibility, {
+      passive: true,
+    });
+    window.addEventListener("resize", evaluateHeroVisibility, {
+      passive: true,
+    });
 
     return () => {
       window.removeEventListener("scroll", evaluateHeroVisibility);
@@ -174,10 +193,11 @@ export function FloatingRaccoonCompanion() {
 
   function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (!position) return;
-    // Only primary mouse button or touch/pen
     if (e.pointerType === "mouse" && e.button !== 0) return;
 
+    e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
+
     dragStateRef.current = {
       pointerId: e.pointerId,
       startClientX: e.clientX,
@@ -197,7 +217,11 @@ export function FloatingRaccoonCompanion() {
     const dy = e.clientY - state.startClientY;
     state.movedDistance = Math.hypot(dx, dy);
 
-    const next = clampPosition(
+    if (state.movedDistance >= 4) {
+      hasUserDraggedRef.current = true;
+    }
+
+    const next = clampToViewport(
       state.originX + dx,
       state.originY + dy,
       widgetSize
@@ -226,48 +250,58 @@ export function FloatingRaccoonCompanion() {
 
   if (!position) return null;
 
-  const isOnRightHalf =
-    typeof window !== "undefined"
-      ? position.x > window.innerWidth * 0.52
-      : true;
-  const isNearTop = position.y < 145;
+  const isOnRightHalf = position.x + widgetSize / 2 > viewportWidth * 0.5;
+  const isNearTop = position.y < NAVBAR_TOP_OFFSET + 68;
+
+  // Dynamic speech bubble placement:
+  // - If dragged near the top, place the bubble to the inward side of the raccoon so it never hits the top edge.
+  // - Otherwise place it above the raccoon, aligned inward away from left/right screen edges.
+  const bubblePlacementClasses = isNearTop
+    ? isOnRightHalf
+      ? "right-full mr-3 top-1/2 -translate-y-1/2"
+      : "left-full ml-3 top-1/2 -translate-y-1/2"
+    : isOnRightHalf
+      ? "bottom-full mb-2.5 right-0"
+      : "bottom-full mb-2.5 left-0";
 
   return (
+    /* Plain `fixed` outer box uses `left` & `top` directly so Framer Motion `scale` NEVER overwrites position */
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-0 z-40 overflow-hidden"
+      style={{
+        position: "fixed",
+        left: `${position.x}px`,
+        top: `${position.y}px`,
+        width: `${widgetSize}px`,
+        height: `${widgetSize}px`,
+      }}
+      className="pointer-events-none z-[9999]"
     >
       <AnimatePresence>
         {isPastHero && (
           <motion.div
-            key="floating-raccoon-companion"
+            key="floating-raccoon-inner"
             initial={{ opacity: 0, scale: 0.72 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.72 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              width: widgetSize,
-              height: widgetSize,
-              transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
-            }}
-            className="pointer-events-none absolute left-0 top-0 will-change-transform"
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="relative h-full w-full"
           >
-            {/* Compact Auto-Hiding Decorative Speech Bubble */}
+            {/* Dynamic Auto-Hiding Speech Bubble */}
             <AnimatePresence>
               {bubbleText && (
                 <motion.div
                   key={bubbleText}
-                  initial={{ opacity: 0, y: isNearTop ? -6 : 6, scale: 0.92 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: isNearTop ? -4 : 4, scale: 0.92 }}
-                  transition={{ duration: 0.2 }}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.18 }}
                   className={cn(
-                    "pointer-events-none absolute z-10 w-max max-w-[185px] rounded-2xl border px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur-md",
+                    "pointer-events-none absolute z-20 w-max max-w-[190px] rounded-2xl border px-3 py-1.5 text-xs font-semibold shadow-xl backdrop-blur-md",
                     mood === "celebrating"
-                      ? "border-emerald-400/50 bg-[#111827]/95 text-emerald-200 shadow-emerald-glow"
-                      : "border-cyan-400/40 bg-[#111827]/95 text-slate-100 shadow-cyan-glow",
-                    isNearTop ? "top-full mt-2" : "bottom-full mb-2",
-                    isOnRightHalf ? "right-0" : "left-0"
+                      ? "border-emerald-400/55 bg-[#111827]/95 text-emerald-200 shadow-emerald-glow"
+                      : "border-cyan-400/45 bg-[#111827]/95 text-slate-100 shadow-cyan-glow",
+                    bubblePlacementClasses
                   )}
                 >
                   <span className="inline-flex items-center gap-1.5">
@@ -285,22 +319,24 @@ export function FloatingRaccoonCompanion() {
               )}
             </AnimatePresence>
 
-            {/* Draggable Mini 3D Detective Raccoon Orb */}
+            {/* Draggable Mini 3D Detective Raccoon Handle */}
             <div
-              role="img"
+              role="button"
+              tabIndex={0}
               aria-label="Draggable mini Detective Raccoon companion"
               title="Drag me anywhere on screen!"
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerEnd}
               onPointerCancel={handlePointerEnd}
+              style={{ touchAction: "none" }}
               className={cn(
-                "group pointer-events-auto relative flex h-full w-full touch-none select-none items-center justify-center rounded-full border bg-gradient-to-b from-[#162033]/90 via-[#111827]/90 to-[#090D16]/95 p-1 shadow-xl backdrop-blur-md transition-shadow duration-200",
+                "group pointer-events-auto relative flex h-full w-full select-none items-center justify-center rounded-full border bg-gradient-to-b from-[#162033]/95 via-[#111827]/95 to-[#090D16]/95 p-1 shadow-2xl backdrop-blur-md transition-[border-color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400",
                 isDragging
-                  ? "cursor-grabbing border-cyan-400/70 shadow-cyan-glow scale-[1.04]"
+                  ? "cursor-grabbing border-cyan-400/80 shadow-cyan-glow"
                   : mood === "celebrating"
-                    ? "cursor-grab border-emerald-400/70 shadow-emerald-glow hover:border-emerald-400"
-                    : "cursor-grab border-emerald-500/35 shadow-emerald-glow hover:border-emerald-400/60"
+                    ? "cursor-grab border-emerald-400/75 shadow-emerald-glow hover:border-emerald-400"
+                    : "cursor-grab border-emerald-500/40 shadow-emerald-glow hover:border-emerald-400/70"
               )}
             >
               {/* Subtle outer glow ring */}
@@ -309,10 +345,17 @@ export function FloatingRaccoonCompanion() {
                 className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-emerald-500/15 via-transparent to-cyan-400/15"
               />
 
+              {/* 3D Canvas strictly non-interactive */}
               <MiniRaccoonCanvas mood={mood} />
 
+              {/* Transparent full-surface drag capture shield over the 3D canvas */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 z-10 rounded-full"
+              />
+
               {/* Tiny unobtrusive drag grip pill at bottom */}
-              <div className="pointer-events-none absolute -bottom-1.5 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-slate-700/90 bg-[#090D16]/90 px-2 py-0.5 text-[9px] font-medium text-slate-400 opacity-80 transition-opacity group-hover:opacity-100">
+              <div className="pointer-events-none absolute -bottom-1.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-slate-700/90 bg-[#090D16]/95 px-2 py-0.5 text-[9px] font-medium text-slate-300 opacity-85 transition-opacity group-hover:opacity-100">
                 <GripHorizontal className="h-2.5 w-2.5 text-emerald-400" />
                 <span>Drag</span>
               </div>

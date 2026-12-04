@@ -12,7 +12,7 @@ import { CompanionMood } from "@/lib/companionReactions";
 
 function MiniRaccoonFallback() {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#064E3B]/70 via-[#111827] to-[#162033] text-emerald-300">
+    <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#064E3B]/70 via-[#111827] to-[#162033] text-emerald-300">
       <div className="relative flex h-11 w-11 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/20">
         <Search className="h-5 w-5 text-cyan-300" />
         <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400" />
@@ -52,10 +52,11 @@ export default function MiniRaccoonCanvas({
 
   return (
     <SceneErrorBoundary fallback={<MiniRaccoonFallback />}>
-      <div className="pointer-events-none h-full w-full">
+      <div className="pointer-events-none h-full w-full [&_canvas]:!pointer-events-none">
         <Canvas
           shadows={false}
           dpr={[1, 1.5]}
+          eventSource={undefined}
           camera={{ position: [0, 0.36, 3.35], fov: 35 }}
           gl={{
             antialias: true,
@@ -65,6 +66,7 @@ export default function MiniRaccoonCanvas({
           style={{ pointerEvents: "none" }}
           onCreated={({ gl }) => {
             const dom = gl.domElement;
+            dom.style.pointerEvents = "none";
             const handleContextLost = (event: Event) => {
               event.preventDefault();
               setWebglAvailable(false);
