@@ -10,27 +10,35 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  Code2,
+  FileText,
+  HelpCircle,
+  History,
   Lightbulb,
   Loader2,
   RotateCcw,
   Send,
   Sparkles,
   Target,
+  TrendingUp,
   Trophy,
   UserPlus,
 } from "lucide-react";
 import {
+  AttemptRecord,
   EvaluationResult,
   EvaluationVerdict,
   LearningModule,
 } from "@/types/rubric";
 import { ModuleIcon } from "@/components/ui/ModuleIcon";
+import { PythonSandboxRunner } from "@/components/module/PythonSandboxRunner";
 import { useAuthProgress } from "@/context/AuthProgressContext";
 import {
   emitEvaluationReaction,
   emitTypingEncouragement,
 } from "@/lib/companionReactions";
 import { computeModuleProgress } from "@/lib/progressStorage";
+import { getTaskLearningSupport } from "@/lib/taskSupport";
 import { cn } from "@/lib/utils";
 
 interface ModuleWorkspaceProps {
@@ -46,6 +54,20 @@ const verdictBadgeStyles: Record<EvaluationVerdict, string> = {
   "Getting Started": "border-rose-400/40 bg-rose-400/15 text-rose-300",
 };
 
+function formatAttemptTime(iso: string): string {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
+
 export function ModuleWorkspace({
   module,
   prevModule,
@@ -59,9 +81,16 @@ export function ModuleWorkspace({
   const [sessionResults, setSessionResults] = useState<
     Record<string, EvaluationResult | null>
   >({});
+  const [hintTierByQuestion, setHintTierByQuestion] = useState<
+    Record<string, 0 | 1 | 2>
+  >({});
+  const [selectedAttemptId, setSelectedAttemptId] = useState<string | null>(
+    null
+  );
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const typingDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingEncourageAtRef = useRef<number>(0);
 
@@ -87,16 +116,41 @@ export function ModuleWorkspace({
 
   const activeQuestion = module.questions[activeIndex];
   const storedEntry = progress[activeQuestion.id];
+  const taskSupport = getTaskLearningSupport(module, activeQuestion);
+  const activeHintTier = hintTierByQuestion[activeQuestion.id] ?? 0;
+
+  // Reset selected past attempt whenever active question changes
+  useEffect(() => {
+    setSelectedAttemptId(null);
+  }, [activeQuestion.id]);
 
   const currentAnswer =
     draftAnswers[activeQuestion.id] !== undefined
       ? draftAnswers[activeQuestion.id]
       : (storedEntry?.lastAnswer ?? "");
 
-  const currentResult =
+  // Auto-expand solution textarea height smoothly to fit content
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const nextHeight = Math.min(480, Math.max(176, el.scrollHeight));
+    el.style.height = `${nextHeight}px`;
+  }, [currentAnswer, activeQuestion.id]);
+
+  const attemptHistory: AttemptRecord[] = storedEntry?.history ?? [];
+  const inspectedAttempt = selectedAttemptId
+    ? attemptHistory.find((a) => a.id === selectedAttemptId) ?? null
+    : null;
+
+  const latestResult =
     sessionResults[activeQuestion.id] !== undefined
       ? sessionResults[activeQuestion.id]
       : (storedEntry?.lastResult ?? null);
+
+  const displayedResult = inspectedAttempt
+    ? inspectedAttempt.result
+    : latestResult;
 
   const modStats = computeModuleProgress(module, progress);
 
@@ -106,11 +160,12 @@ export function ModuleWorkspace({
 
   async function handleCheckAnswer() {
     if (!currentAnswer.trim()) {
-      setErrorMsg("Please write your explanation before checking.");
+      setErrorMsg("Please write your solution before checking.");
       return;
     }
 
     setErrorMsg(null);
+    setSelectedAttemptId(null);
     setIsEvaluating(true);
 
     try {
@@ -136,6 +191,7 @@ export function ModuleWorkspace({
         [activeQuestion.id]: evaluation,
       }));
       saveEvaluation({
+        moduleSlug: module.slug,
         questionId: activeQuestion.id,
         answer: currentAnswer,
         result: evaluation,
@@ -150,6 +206,7 @@ export function ModuleWorkspace({
 
   function handleResetEditor() {
     setErrorMsg(null);
+    setSelectedAttemptId(null);
     setDraftAnswers((prev) => ({
       ...prev,
       [activeQuestion.id]: "",
@@ -159,6 +216,17 @@ export function ModuleWorkspace({
       [activeQuestion.id]: null,
     }));
   }
+
+  const firstAttemptScore =
+    attemptHistory.length >= 2 ? attemptHistory[0].score : null;
+  const latestAttemptScore =
+    attemptHistory.length >= 2
+      ? attemptHistory[attemptHistory.length - 1].score
+      : null;
+  const scoreDelta =
+    firstAttemptScore !== null && latestAttemptScore !== null
+      ? latestAttemptScore - firstAttemptScore
+      : null;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
@@ -282,7 +350,7 @@ export function ModuleWorkspace({
               href="/profile"
               className="font-semibold text-emerald-300 underline underline-offset-2 hover:text-white"
             >
-              View on Profile →
+              Download or Share Badge on Profile →
             </Link>
           </div>
         )}
@@ -311,7 +379,7 @@ export function ModuleWorkspace({
               >
                 <div className="min-w-0 pr-2">
                   <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-                    Question {q.number}
+                    Task {q.number}
                   </div>
                   <div className="truncate text-xs font-medium">{q.title}</div>
                 </div>
@@ -340,15 +408,42 @@ export function ModuleWorkspace({
           transition={{ duration: 0.25 }}
           className="space-y-6"
         >
-          {/* Question Prompt Card */}
+          {/* Question Prompt Card + 2-Tier Progressive Hints */}
           <div className="rounded-2xl border border-slate-800 bg-[#111827] p-6 sm:p-7">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-semibold text-cyan-300">
-                Task {activeQuestion.number} of {module.questions.length}
-              </span>
-              <span className="text-xs text-slate-400">
-                Write your Python code, bug fix, or traced output
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-semibold text-cyan-300">
+                  Task {activeQuestion.number} of {module.questions.length}
+                </span>
+                <span className="text-xs text-slate-400">
+                  Write your Python code, bug fix, or traced output
+                </span>
+              </div>
+
+              {/* Need a Hint? 2-Tier Toggle */}
+              <button
+                type="button"
+                onClick={() => {
+                  setHintTierByQuestion((prev) => {
+                    const current = prev[activeQuestion.id] ?? 0;
+                    const nextTier = current === 0 ? 1 : current;
+                    return { ...prev, [activeQuestion.id]: nextTier };
+                  });
+                }}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors",
+                  activeHintTier > 0
+                    ? "border-amber-400/40 bg-amber-400/15 text-amber-200"
+                    : "border-slate-700 bg-[#090D16] text-slate-300 hover:border-amber-400/40 hover:text-amber-200"
+                )}
+              >
+                <HelpCircle className="h-3.5 w-3.5 text-amber-300" />
+                <span>
+                  {activeHintTier === 0
+                    ? "Need a Hint?"
+                    : `Hint Level ${activeHintTier}/2 Active`}
+                </span>
+              </button>
             </div>
 
             <h2 className="text-xl font-bold text-white sm:text-2xl">
@@ -371,6 +466,78 @@ export function ModuleWorkspace({
               </div>
             )}
 
+            {/* Progressive 2-Tier Hint Drawer */}
+            <AnimatePresence>
+              {activeHintTier >= 1 && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mt-5 overflow-hidden"
+                >
+                  <div className="space-y-3 rounded-xl border border-amber-400/30 bg-[#090D16]/90 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+                        <Lightbulb className="h-4 w-4" />
+                        <span>Level 1 Hint — Concept & Approach Nudge</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setHintTierByQuestion((prev) => ({
+                            ...prev,
+                            [activeQuestion.id]: 0,
+                          }))
+                        }
+                        className="text-[11px] text-slate-400 hover:text-white"
+                      >
+                        Hide Hints
+                      </button>
+                    </div>
+
+                    <p className="text-xs leading-relaxed text-slate-200 sm:text-sm">
+                      {taskSupport.level1Hint}
+                    </p>
+
+                    {activeHintTier === 1 ? (
+                      <div className="pt-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setHintTierByQuestion((prev) => ({
+                              ...prev,
+                              [activeQuestion.id]: 2,
+                            }))
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-400/20 hover:text-white"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>Reveal Level 2 Hint (Step-by-Step Structure)</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="border-t border-slate-800 pt-3">
+                        <div className="mb-2 flex items-center gap-2 text-xs font-bold text-cyan-300">
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>
+                            Level 2 Hint — Step-by-Step Structural Clues
+                          </span>
+                        </div>
+                        <ul className="space-y-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                          {taskSupport.level2Steps.map((step, sIdx) => (
+                            <li key={sIdx} className="flex items-start gap-2">
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
+                              <span>{step}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <div className="mt-5 border-t border-slate-800/80 pt-4">
               <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-slate-300">
                 <Target className="h-3.5 w-3.5 text-emerald-400" />
@@ -389,10 +556,26 @@ export function ModuleWorkspace({
             </div>
           </div>
 
+          {/* Interactive In-Browser Python 3 Sandbox & Test Runner */}
+          <PythonSandboxRunner
+            questionId={activeQuestion.id}
+            starterCode={taskSupport.sandboxStarterCode}
+            isOutputPrediction={taskSupport.isOutputPrediction}
+            testCases={taskSupport.testCases}
+            solutionDraft={currentAnswer}
+            onSendToSolution={(code) => {
+              setErrorMsg(null);
+              setDraftAnswers((prev) => ({
+                ...prev,
+                [activeQuestion.id]: code,
+              }));
+            }}
+          />
+
           {/* Answer Input Card */}
           <div className="rounded-2xl border border-slate-800 bg-[#111827] p-6 sm:p-7">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <label
                   htmlFor="rubric-answer-input"
                   className="text-sm font-semibold text-slate-100"
@@ -422,6 +605,7 @@ export function ModuleWorkspace({
             </div>
 
             <textarea
+              ref={textareaRef}
               id="rubric-answer-input"
               rows={7}
               value={currentAnswer}
@@ -451,9 +635,29 @@ export function ModuleWorkspace({
                 if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
                   e.preventDefault();
                   handleCheckAnswer();
+                  return;
+                }
+                if (e.key === "Tab") {
+                  e.preventDefault();
+                  const target = e.currentTarget;
+                  const start = target.selectionStart;
+                  const end = target.selectionEnd;
+                  const updated =
+                    currentAnswer.slice(0, start) +
+                    "    " +
+                    currentAnswer.slice(end);
+                  setDraftAnswers((prev) => ({
+                    ...prev,
+                    [activeQuestion.id]: updated,
+                  }));
+                  requestAnimationFrame(() => {
+                    target.selectionStart = start + 4;
+                    target.selectionEnd = start + 4;
+                  });
                 }
               }}
               placeholder="Write your Python solution, bug fix, or traced output here..."
+              spellCheck={false}
               className="w-full resize-y rounded-xl border border-slate-800 bg-[#090D16] p-4 font-mono text-sm leading-relaxed text-slate-100 placeholder:font-sans placeholder:text-slate-500 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
 
@@ -464,15 +668,45 @@ export function ModuleWorkspace({
             )}
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
                 <span>{wordCount} words</span>
                 <span className="text-slate-700">•</span>
                 <span className="hidden sm:inline">
-                  Shortcut:{" "}
+                  Submit:{" "}
                   <kbd className="rounded border border-slate-700 bg-[#090D16] px-1.5 py-0.5 font-mono text-[11px] text-slate-300">
                     Ctrl + Enter
                   </kbd>
                 </span>
+
+                {/* Inline Previous / Next Task Switcher */}
+                <div className="flex items-center gap-1.5 pl-1">
+                  <button
+                    type="button"
+                    disabled={activeIndex === 0}
+                    onClick={() => {
+                      setActiveIndex((prev) => Math.max(0, prev - 1));
+                      setErrorMsg(null);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#090D16] px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-slate-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ArrowLeft className="h-3 w-3" />
+                    <span>Prev Task</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={activeIndex === module.questions.length - 1}
+                    onClick={() => {
+                      setActiveIndex((prev) =>
+                        Math.min(module.questions.length - 1, prev + 1)
+                      );
+                      setErrorMsg(null);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#090D16] px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-slate-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <span>Next Task</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
               </div>
 
               <button
@@ -496,9 +730,117 @@ export function ModuleWorkspace({
             </div>
           </div>
 
+          {/* Attempt History & Score Progression Timeline */}
+          {attemptHistory.length > 0 && (
+            <div className="rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <History className="h-4 w-4 text-cyan-400" />
+                  <h3 className="text-sm font-bold text-white">
+                    Attempt History & Score Progression
+                  </h3>
+                  <span className="rounded-full border border-slate-700 bg-[#090D16] px-2.5 py-0.5 font-mono text-[11px] text-slate-400">
+                    {attemptHistory.length}{" "}
+                    {attemptHistory.length === 1 ? "attempt" : "attempts"}
+                  </span>
+                </div>
+
+                {scoreDelta !== null && (
+                  <div
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold",
+                      scoreDelta > 0
+                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                        : "border-slate-700 bg-[#090D16] text-slate-300"
+                    )}
+                  >
+                    <TrendingUp className="h-3.5 w-3.5" />
+                    <span>
+                      Attempt 1: {firstAttemptScore}/100 → Latest:{" "}
+                      {latestAttemptScore}/100 (
+                      {scoreDelta >= 0 ? `+${scoreDelta}` : scoreDelta} pts)
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                {attemptHistory.map((att, idx) => {
+                  const isSelected = inspectedAttempt
+                    ? inspectedAttempt.id === att.id
+                    : idx === attemptHistory.length - 1;
+                  return (
+                    <button
+                      key={att.id}
+                      type="button"
+                      onClick={() =>
+                        setSelectedAttemptId(
+                          idx === attemptHistory.length - 1 ? null : att.id
+                        )
+                      }
+                      className={cn(
+                        "inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-all",
+                        isSelected
+                          ? "border-cyan-400/50 bg-[#162033] text-white"
+                          : "border-slate-800 bg-[#090D16]/80 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                      )}
+                    >
+                      <span className="font-mono font-semibold text-cyan-300">
+                        #{att.attemptNumber}
+                      </span>
+                      <span className="font-mono font-bold text-emerald-400">
+                        {att.score}/100
+                      </span>
+                      <span className="hidden text-[11px] text-slate-500 sm:inline">
+                        {formatAttemptTime(att.timestamp)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {inspectedAttempt && (
+                <div className="mt-4 rounded-xl border border-cyan-400/25 bg-[#090D16] p-4">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-cyan-300">
+                      Viewing Past Submission — Attempt #
+                      {inspectedAttempt.attemptNumber} (
+                      {formatAttemptTime(inspectedAttempt.timestamp)})
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraftAnswers((prev) => ({
+                            ...prev,
+                            [activeQuestion.id]: inspectedAttempt.answer,
+                          }));
+                          setSelectedAttemptId(null);
+                        }}
+                        className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                      >
+                        Restore Draft to Editor
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedAttemptId(null)}
+                        className="rounded-lg border border-slate-700 px-2.5 py-1 text-[11px] text-slate-300 hover:text-white"
+                      >
+                        Back to Latest Feedback
+                      </button>
+                    </div>
+                  </div>
+                  <pre className="max-h-36 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-slate-300">
+                    {inspectedAttempt.answer}
+                  </pre>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Structured 3-Part AI Feedback Panel */}
           <AnimatePresence>
-            {currentResult && (
+            {displayedResult && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -506,35 +848,65 @@ export function ModuleWorkspace({
                 transition={{ duration: 0.35, ease: "easeOut" }}
                 className="rounded-2xl border border-emerald-500/30 bg-gradient-to-b from-[#162033] to-[#111827] p-6 shadow-2xl sm:p-8"
               >
-                {/* Top Summary & 0-100 Score */}
+                {/* Top Summary & 0-100 Score + Code vs Clarity Sub-Scores */}
                 <div className="flex flex-col justify-between gap-6 border-b border-slate-800 pb-6 md:flex-row md:items-center">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-[#090D16] px-3 py-1 font-mono text-[11px] text-slate-300">
                         <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-                        {currentResult.evaluatedBy === "gemini-ai"
+                        {displayedResult.evaluatedBy === "gemini-ai"
                           ? "Gemini AI Evaluation"
                           : "Rubric Evaluation"}
                       </span>
                       <span
                         className={cn(
                           "rounded-full border px-3 py-1 text-xs font-semibold",
-                          verdictBadgeStyles[currentResult.verdict]
+                          verdictBadgeStyles[displayedResult.verdict]
                         )}
                       >
-                        {currentResult.verdict}
+                        {displayedResult.verdict}
                       </span>
+                      {inspectedAttempt && (
+                        <span className="rounded-full border border-cyan-400/40 bg-cyan-400/15 px-3 py-1 font-mono text-[11px] font-semibold text-cyan-200">
+                          Attempt #{inspectedAttempt.attemptNumber}
+                        </span>
+                      )}
                     </div>
                     <h3 className="text-xl font-bold text-white">
                       Structured Rubric Feedback
                     </h3>
                     <p className="max-w-2xl text-sm leading-relaxed text-slate-300">
-                      {currentResult.summary}
+                      {displayedResult.summary}
                     </p>
-                    {currentResult.fallbackReason && (
+                    {displayedResult.fallbackReason && (
                       <p className="max-w-2xl rounded-lg border border-slate-700/80 bg-[#090D16]/70 px-3 py-1.5 text-xs text-slate-400">
-                        {currentResult.fallbackReason}
+                        {displayedResult.fallbackReason}
                       </p>
+                    )}
+
+                    {/* Separate Code Accuracy & Clarity Dimension Pills */}
+                    {(displayedResult.codeAccuracyScore !== undefined ||
+                      displayedResult.clarityScore !== undefined) && (
+                      <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                        {displayedResult.codeAccuracyScore !== undefined && (
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-[#090D16]/85 px-3 py-1.5 text-xs text-slate-200">
+                            <Code2 className="h-3.5 w-3.5 text-emerald-400" />
+                            <span>Code & Logic Accuracy:</span>
+                            <strong className="font-mono text-emerald-300">
+                              {displayedResult.codeAccuracyScore}/100
+                            </strong>
+                          </span>
+                        )}
+                        {displayedResult.clarityScore !== undefined && (
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-[#090D16]/85 px-3 py-1.5 text-xs text-slate-200">
+                            <FileText className="h-3.5 w-3.5 text-cyan-400" />
+                            <span>Explanation & Clarity:</span>
+                            <strong className="font-mono text-cyan-300">
+                              {displayedResult.clarityScore}/100
+                            </strong>
+                          </span>
+                        )}
+                      </div>
                     )}
                   </div>
 
@@ -546,7 +918,7 @@ export function ModuleWorkspace({
                       </div>
                       <div className="mt-0.5 flex items-baseline gap-1">
                         <span className="font-mono text-3xl font-extrabold text-emerald-400">
-                          {currentResult.score}
+                          {displayedResult.score}
                         </span>
                         <span className="font-mono text-sm text-slate-500">
                           / 100
@@ -562,7 +934,7 @@ export function ModuleWorkspace({
                     Criterion Breakdown (100-Point Scale)
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    {currentResult.criteriaBreakdown.map((item) => {
+                    {displayedResult.criteriaBreakdown.map((item) => {
                       const pct =
                         item.maxScore > 0
                           ? Math.round((item.score / item.maxScore) * 100)
@@ -611,7 +983,7 @@ export function ModuleWorkspace({
                       <span>What&apos;s Right</span>
                     </div>
                     <ul className="space-y-2.5 text-sm leading-relaxed text-slate-300">
-                      {currentResult.whatIsRight.map((point, idx) => (
+                      {displayedResult.whatIsRight.map((point, idx) => (
                         <li key={idx} className="flex items-start gap-2">
                           <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
                           <span>{point}</span>
@@ -627,7 +999,7 @@ export function ModuleWorkspace({
                       <span>What&apos;s Missing</span>
                     </div>
                     <ul className="space-y-2.5 text-sm leading-relaxed text-slate-300">
-                      {currentResult.whatIsMissing.map((point, idx) => (
+                      {displayedResult.whatIsMissing.map((point, idx) => (
                         <li key={idx} className="flex items-start gap-2">
                           <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
                           <span>{point}</span>
@@ -643,7 +1015,7 @@ export function ModuleWorkspace({
                       <span>How to Improve</span>
                     </div>
                     <ul className="space-y-2.5 text-sm leading-relaxed text-slate-300">
-                      {currentResult.howToImprove.map((point, idx) => (
+                      {displayedResult.howToImprove.map((point, idx) => (
                         <li key={idx} className="flex items-start gap-2">
                           <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
                           <span>{point}</span>
@@ -657,7 +1029,7 @@ export function ModuleWorkspace({
                 <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-slate-800 bg-[#111827] px-5 py-4 sm:flex-row sm:items-center">
                   <p className="text-xs leading-relaxed text-slate-300">
                     <strong className="text-cyan-300">Mentor Hint:</strong>{" "}
-                    {currentResult.idealHint}
+                    {displayedResult.idealHint}
                   </p>
 
                   <div className="flex shrink-0 flex-wrap items-center gap-2.5">
@@ -681,7 +1053,7 @@ export function ModuleWorkspace({
                         }}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-4 py-2 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-400/20 hover:text-white"
                       >
-                        <span>Next Question</span>
+                        <span>Next Task</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     ) : (

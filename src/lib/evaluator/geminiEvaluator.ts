@@ -477,6 +477,16 @@ const EVALUATION_RESPONSE_SCHEMA = {
       type: "integer",
       description: "Overall evaluation score from 0 to 100.",
     },
+    codeAccuracyScore: {
+      type: "integer",
+      description:
+        "Score from 0 to 100 specifically measuring Python syntax, logic, bug-fix, or output-trace accuracy.",
+    },
+    clarityScore: {
+      type: "integer",
+      description:
+        "Score from 0 to 100 specifically measuring explanation clarity, code readability, and structure.",
+    },
     summary: {
       type: "string",
       description:
@@ -520,6 +530,8 @@ const EVALUATION_RESPONSE_SCHEMA = {
   },
   required: [
     "score",
+    "codeAccuracyScore",
+    "clarityScore",
     "summary",
     "whatIsRight",
     "whatIsMissing",
@@ -531,6 +543,8 @@ const EVALUATION_RESPONSE_SCHEMA = {
 
 interface RawGeminiEvaluation {
   score?: unknown;
+  codeAccuracyScore?: unknown;
+  clarityScore?: unknown;
   summary?: unknown;
   whatIsRight?: unknown;
   whatIsMissing?: unknown;
@@ -624,6 +638,16 @@ function parseAndValidateOutput(
       : sumCriteria;
 
   const finalScore = Math.max(0, Math.min(100, rawOverall));
+  const codeAccuracyScore =
+    typeof parsed.codeAccuracyScore === "number" &&
+    Number.isFinite(parsed.codeAccuracyScore)
+      ? Math.max(0, Math.min(100, Math.round(parsed.codeAccuracyScore)))
+      : finalScore;
+  const clarityScore =
+    typeof parsed.clarityScore === "number" &&
+    Number.isFinite(parsed.clarityScore)
+      ? Math.max(0, Math.min(100, Math.round(parsed.clarityScore)))
+      : finalScore;
   const verdict = resolveVerdict(finalScore);
 
   const summary =
@@ -638,6 +662,8 @@ function parseAndValidateOutput(
 
   return {
     score: finalScore,
+    codeAccuracyScore,
+    clarityScore,
     verdict,
     summary,
     whatIsRight: sanitizeStringList(
@@ -686,8 +712,9 @@ export async function evaluateWithGeminiFailover(params: {
   const systemInstruction = [
     "You are Rubric's friendly, precise Python code and problem-solving mentor.",
     "Evaluate the learner's Python coding solution, bug fix, or output-prediction trace using clear, simple, encouraging English.",
+    "Score two distinct dimensions in addition to overall score (0-100): codeAccuracyScore (0-100 for Python syntax, logic, edge cases, and output accuracy) and clarityScore (0-100 for readable structure and clear explanation).",
     "Check logic correctness, Python syntax/methods, edge-case handling, and expected output accuracy against the provided rubric criteria so criterion scores sum close to the overall 0-100 score.",
-    "Concise, working Python code or an accurate output trace deserves high marks even if brief; gibberish or off-topic text should receive a low score (0-20) with helpful guidance.",
+    "Concise, working Python code or an accurate output trace deserves high marks even if brief; off-topic, irrelevant, or meaningless text must receive a low score (0-15) with clear guidance.",
     "Do not give away a copy-paste full solution if major parts are missing—guide the learner with clear next steps.",
     "Return valid JSON matching the requested schema.",
   ].join(" ");

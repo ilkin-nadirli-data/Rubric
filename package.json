@@ -12,6 +12,7 @@
     "@google/genai": "^3.7.0",
     "@react-three/drei": "^10.7.0",
     "@react-three/fiber": "^9.8.0",
+    "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.6.0",
     "gsap": "^3.12.7",

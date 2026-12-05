@@ -8,6 +8,7 @@ import {
   Award,
   CheckCircle2,
   Clock,
+  Compass,
   Layers3,
 } from "lucide-react";
 import { LearningTrack } from "@/types/rubric";
@@ -17,12 +18,14 @@ import { useAuthProgress } from "@/context/AuthProgressContext";
 import {
   computeModuleProgress,
   computeTrackProgress,
+  getWeakSpotRecommendation,
 } from "@/lib/progressStorage";
 import { cn } from "@/lib/utils";
 
 export function TrackOverviewClient({ track }: { track: LearningTrack }) {
   const { progress, user, openAuthModal } = useAuthProgress();
   const trackStats = computeTrackProgress(track, progress);
+  const weakSpot = getWeakSpotRecommendation(track, progress);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
@@ -60,12 +63,16 @@ export function TrackOverviewClient({ track }: { track: LearningTrack }) {
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
-              href={`/modules/${track.subModules[0].slug}`}
+              href={
+                weakSpot && trackStats.answeredQuestions > 0
+                  ? `/modules/${weakSpot.moduleSlug}?q=${weakSpot.questionNumber}`
+                  : `/modules/${track.subModules[0].slug}`
+              }
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-5 py-3 text-sm font-semibold text-[#090D16] shadow-emerald-glow transition-all hover:brightness-110"
             >
               <span>
                 {trackStats.answeredQuestions > 0
-                  ? "Continue Learning"
+                  ? "Practice Weak Spot"
                   : "Start Sub-Module 1"}
               </span>
               <ArrowRight className="h-4 w-4" />
@@ -81,12 +88,22 @@ export function TrackOverviewClient({ track }: { track: LearningTrack }) {
               </button>
             )}
           </div>
+
+          {weakSpot && trackStats.answeredQuestions > 0 && (
+            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-cyan-400/25 bg-[#090D16]/80 px-3.5 py-2 text-xs text-slate-300">
+              <Compass className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
+              <span>
+                Next focus: <strong className="text-white">{weakSpot.moduleTitle}</strong> — {weakSpot.reason}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="lg:col-span-5">
           <CustomBadgeCard
             badgeTitle={track.badgeTitle}
-            subtitle="Complete all 7 Python Basics sub-modules (35 questions) to unlock the full track graduate badge."
+            moduleTitle={track.title}
+            subtitle={`Complete all ${trackStats.totalSubModules} Python Basics sub-modules (${trackStats.totalQuestions} tasks) to unlock the full track graduate badge.`}
             tier={trackStats.badgeTier}
             completionPercent={trackStats.completionPercent}
             scoreOutOf100={trackStats.scoreOutOf100}

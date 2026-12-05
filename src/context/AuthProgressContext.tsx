@@ -20,6 +20,7 @@ import {
   recordQuestionAttempt,
   UserAccount,
   writeActiveLocalUser,
+  writeProgressMap,
   writeStoredAccounts,
 } from "@/lib/progressStorage";
 
@@ -31,6 +32,7 @@ interface AuthActionResult {
 interface AuthProgressContextValue {
   user: PublicUser | null;
   isHydrated: boolean;
+  isSupabaseBacked: boolean;
   progress: ProgressMap;
   isAuthModalOpen: boolean;
   authModalInitialTab: "signin" | "signup";
@@ -48,6 +50,7 @@ interface AuthProgressContextValue {
   signInDemo: () => Promise<AuthActionResult>;
   signOut: () => Promise<void>;
   saveEvaluation: (params: {
+    moduleSlug?: string;
     questionId: string;
     answer: string;
     result: EvaluationResult;
@@ -80,6 +83,7 @@ export function AuthProgressProvider({
   children: React.ReactNode;
 }) {
   const [user, setUser] = useState<PublicUser | null>(null);
+  const [isSupabaseBacked, setIsSupabaseBacked] = useState(false);
   const [progress, setProgress] = useState<ProgressMap>({});
   const [isHydrated, setIsHydrated] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -91,36 +95,57 @@ export function AuthProgressProvider({
     let active = true;
 
     async function hydrate() {
-      const localUser = readActiveLocalUser();
-      if (localUser) {
-        if (!active) return;
-        setUser(localUser);
-        setProgress(readProgressMap(localUser.id));
-        setIsHydrated(true);
-        return;
-      }
+      let activeUser = readActiveLocalUser();
 
-      // Check signed HTTP-only cookie if local storage session wasn't set
       try {
         const res = await fetch("/api/auth/session");
         if (res.ok) {
-          const data = (await res.json()) as { user?: PublicUser | null };
-          if (data?.user && active) {
-            writeActiveLocalUser(data.user);
-            setUser(data.user);
-            setProgress(readProgressMap(data.user.id));
-            setIsHydrated(true);
-            return;
+          const data = (await res.json()) as {
+            user?: PublicUser | null;
+            supabaseConfigured?: boolean;
+          };
+          if (active && typeof data.supabaseConfigured === "boolean") {
+            setIsSupabaseBacked(data.supabaseConfigured);
+          }
+          if (data?.user && !activeUser) {
+            activeUser = data.user;
+            writeActiveLocalUser(activeUser);
           }
         }
       } catch {
-        // Fallback to guest
+        // Offline / local fallback
       }
 
-      if (active) {
-        setProgress(readProgressMap(null));
-        setIsHydrated(true);
+      if (!active) return;
+
+      if (activeUser) {
+        setUser(activeUser);
+        const localCache = readProgressMap(activeUser.id);
+        setProgress(localCache);
+
+        if (activeUser.storageMode === "supabase") {
+          try {
+            const pRes = await fetch("/api/progress");
+            if (pRes.ok) {
+              const pData = (await pRes.json()) as {
+                configured?: boolean;
+                progress?: ProgressMap;
+              };
+              if (active && pData.configured && pData.progress) {
+                writeProgressMap(activeUser.id, pData.progress);
+                setProgress(pData.progress);
+              }
+            }
+          } catch {
+            // Keep cached local copy if offline
+          }
+        }
+        if (active) setIsHydrated(true);
+        return;
       }
+
+      setProgress(readProgressMap(null));
+      setIsHydrated(true);
     }
 
     hydrate();
@@ -152,7 +177,10 @@ export function AuthProgressProvider({
       const cleanEmail = email.trim().toLowerCase();
 
       if (cleanName.length < 2) {
-        return { ok: false, error: "Please enter your name (at least 2 characters)." };
+        return {
+          ok: false,
+          error: "Please enter your name (at least 2 characters).",
+        };
       }
       if (!cleanEmail.includes("@") || cleanEmail.length < 5) {
         return { ok: false, error: "Please enter a valid email address." };
@@ -164,6 +192,70 @@ export function AuthProgressProvider({
         };
       }
 
+      // 1. Try Supabase server account creation first if configured
+      try {
+        const res = await fetch("/api/auth/account", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "signup",
+            name: cleanName,
+            email: cleanEmail,
+            password,
+          }),
+        });
+        const data = (await res.json()) as {
+          configured?: boolean;
+          user?: PublicUser;
+          progress?: ProgressMap;
+          error?: string;
+        };
+
+        if (data.configured) {
+          if (!res.ok || !data.user) {
+            return {
+              ok: false,
+              error: data.error || "Could not create account.",
+            };
+          }
+
+          setIsSupabaseBacked(true);
+          writeActiveLocalUser(data.user);
+          const { merged, guestEntriesMerged } = mergeGuestProgressIntoUser(
+            data.user.id
+          );
+          setUser(data.user);
+          setProgress(merged);
+
+          if (Object.keys(guestEntriesMerged).length > 0) {
+            try {
+              const syncRes = await fetch("/api/progress", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ bulkGuestMerge: guestEntriesMerged }),
+              });
+              if (syncRes.ok) {
+                const synced = (await syncRes.json()) as {
+                  progress?: ProgressMap;
+                };
+                if (synced.progress) {
+                  writeProgressMap(data.user.id, synced.progress);
+                  setProgress(synced.progress);
+                }
+              }
+            } catch {
+              // Non-fatal
+            }
+          }
+
+          setIsAuthModalOpen(false);
+          return { ok: true };
+        }
+      } catch {
+        // Fall through seamlessly to local account storage
+      }
+
+      // 2. Seamless Local Storage Fallback when Supabase env vars are not set yet
       const accounts = readStoredAccounts();
       if (accounts.some((acc) => acc.email === cleanEmail)) {
         return {
@@ -197,12 +289,13 @@ export function AuthProgressProvider({
         name: cleanName,
         email: cleanEmail,
         createdAt,
+        storageMode: "local",
       };
 
       writeActiveLocalUser(publicUser);
-      const mergedProgress = mergeGuestProgressIntoUser(id);
+      const { merged } = mergeGuestProgressIntoUser(id);
       setUser(publicUser);
-      setProgress(mergedProgress);
+      setProgress(merged);
       await syncServerSessionCookie(publicUser);
       setIsAuthModalOpen(false);
 
@@ -220,6 +313,62 @@ export function AuthProgressProvider({
       password: string;
     }): Promise<AuthActionResult> => {
       const cleanEmail = email.trim().toLowerCase();
+
+      // 1. Try Supabase server sign-in first if configured
+      try {
+        const res = await fetch("/api/auth/account", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "signin",
+            email: cleanEmail,
+            password,
+          }),
+        });
+        const data = (await res.json()) as {
+          configured?: boolean;
+          user?: PublicUser;
+          progress?: ProgressMap;
+          error?: string;
+        };
+
+        if (data.configured) {
+          if (!res.ok || !data.user) {
+            return {
+              ok: false,
+              error: data.error || "Sign-in failed.",
+            };
+          }
+
+          setIsSupabaseBacked(true);
+          writeActiveLocalUser(data.user);
+          writeProgressMap(data.user.id, data.progress ?? {});
+          const { merged, guestEntriesMerged } = mergeGuestProgressIntoUser(
+            data.user.id
+          );
+          setUser(data.user);
+          setProgress(merged);
+
+          if (Object.keys(guestEntriesMerged).length > 0) {
+            try {
+              await fetch("/api/progress", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ bulkGuestMerge: guestEntriesMerged }),
+              });
+            } catch {
+              // Non-fatal
+            }
+          }
+
+          setIsAuthModalOpen(false);
+          return { ok: true };
+        }
+      } catch {
+        // Fall through to local fallback
+      }
+
+      // 2. Local Fallback
       const accounts = readStoredAccounts();
       const found = accounts.find((acc) => acc.email === cleanEmail);
 
@@ -241,12 +390,13 @@ export function AuthProgressProvider({
         email: found.email,
         createdAt: found.createdAt,
         isDemo: found.isDemo,
+        storageMode: "local",
       };
 
       writeActiveLocalUser(publicUser);
-      const mergedProgress = mergeGuestProgressIntoUser(found.id);
+      const { merged } = mergeGuestProgressIntoUser(found.id);
       setUser(publicUser);
-      setProgress(mergedProgress);
+      setProgress(merged);
       await syncServerSessionCookie(publicUser);
       setIsAuthModalOpen(false);
 
@@ -256,6 +406,32 @@ export function AuthProgressProvider({
   );
 
   const signInDemo = useCallback(async (): Promise<AuthActionResult> => {
+    try {
+      const res = await fetch("/api/auth/account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "demo" }),
+      });
+      const data = (await res.json()) as {
+        configured?: boolean;
+        user?: PublicUser;
+        progress?: ProgressMap;
+      };
+
+      if (data.configured && res.ok && data.user) {
+        setIsSupabaseBacked(true);
+        writeActiveLocalUser(data.user);
+        writeProgressMap(data.user.id, data.progress ?? {});
+        const { merged } = mergeGuestProgressIntoUser(data.user.id);
+        setUser(data.user);
+        setProgress(merged);
+        setIsAuthModalOpen(false);
+        return { ok: true };
+      }
+    } catch {
+      // Fall through to local demo fallback
+    }
+
     const demoEmail = "demo@rubric.dev";
     const accounts = readStoredAccounts();
     let demoAccount = accounts.find((acc) => acc.email === demoEmail);
@@ -281,12 +457,13 @@ export function AuthProgressProvider({
       email: demoAccount.email,
       createdAt: demoAccount.createdAt,
       isDemo: true,
+      storageMode: "local",
     };
 
     writeActiveLocalUser(publicUser);
-    const mergedProgress = mergeGuestProgressIntoUser(demoAccount.id);
+    const { merged } = mergeGuestProgressIntoUser(demoAccount.id);
     setUser(publicUser);
-    setProgress(mergedProgress);
+    setProgress(merged);
     await syncServerSessionCookie(publicUser);
     setIsAuthModalOpen(false);
 
@@ -302,29 +479,48 @@ export function AuthProgressProvider({
 
   const saveEvaluation = useCallback(
     ({
+      moduleSlug,
       questionId,
       answer,
       result,
     }: {
+      moduleSlug?: string;
       questionId: string;
       answer: string;
       result: EvaluationResult;
     }) => {
-      const updated = recordQuestionAttempt({
+      const { updatedMap } = recordQuestionAttempt({
         userId: user?.id ?? null,
         questionId,
         answer,
         result,
       });
-      setProgress(updated);
+      setProgress(updatedMap);
+
+      // Async sync to Supabase when user session is Supabase-backed
+      if (user && user.storageMode === "supabase") {
+        void fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            moduleSlug,
+            questionId,
+            answer,
+            result,
+          }),
+        }).catch(() => {
+          // Local copy already persisted
+        });
+      }
     },
-    [user?.id]
+    [user]
   );
 
   const value = useMemo<AuthProgressContextValue>(
     () => ({
       user,
       isHydrated,
+      isSupabaseBacked,
       progress,
       isAuthModalOpen,
       authModalInitialTab,
@@ -339,6 +535,7 @@ export function AuthProgressProvider({
     [
       user,
       isHydrated,
+      isSupabaseBacked,
       progress,
       isAuthModalOpen,
       authModalInitialTab,

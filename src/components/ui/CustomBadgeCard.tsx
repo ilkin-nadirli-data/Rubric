@@ -1,13 +1,30 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { Award, CheckCircle2, Lock, Sparkles, Trophy } from "lucide-react";
+import {
+  Award,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  Lock,
+  Sparkles,
+  Trophy,
+  User,
+} from "lucide-react";
 import { BadgeTier } from "@/types/rubric";
+import { useAuthProgress } from "@/context/AuthProgressContext";
+import {
+  buildBadgeShareSummary,
+  downloadBadgeCardPng,
+} from "@/lib/badgeExport";
 import { cn } from "@/lib/utils";
 
 interface CustomBadgeCardProps {
   badgeTitle: string;
+  moduleTitle?: string;
+  recipientName?: string;
   subtitle: string;
   tier: BadgeTier;
   completionPercent: number;
@@ -16,6 +33,7 @@ interface CustomBadgeCardProps {
   totalQuestions: number;
   href?: string;
   compact?: boolean;
+  enableShareActions?: boolean;
 }
 
 const tierConfig: Record<
@@ -31,16 +49,14 @@ const tierConfig: Record<
     label: "Gold Mastery Tier",
     containerClass:
       "border-amber-400/50 bg-gradient-to-br from-amber-500/10 via-[#162033] to-emerald-500/10 shadow-emerald-glow",
-    emblemClass:
-      "border-amber-400/50 bg-amber-400/15 text-amber-300",
+    emblemClass: "border-amber-400/50 bg-amber-400/15 text-amber-300",
     pillClass: "border-amber-400/40 bg-amber-400/15 text-amber-200",
   },
   Proficient: {
     label: "Emerald Proficient Tier",
     containerClass:
       "border-emerald-500/50 bg-gradient-to-br from-emerald-500/15 via-[#162033] to-[#111827] shadow-emerald-glow",
-    emblemClass:
-      "border-emerald-400/50 bg-emerald-500/20 text-emerald-300",
+    emblemClass: "border-emerald-400/50 bg-emerald-500/20 text-emerald-300",
     pillClass: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
   },
   Explorer: {
@@ -73,6 +89,8 @@ const tierConfig: Record<
 
 export function CustomBadgeCard({
   badgeTitle,
+  moduleTitle,
+  recipientName,
   subtitle,
   tier,
   completionPercent,
@@ -81,19 +99,59 @@ export function CustomBadgeCard({
   totalQuestions,
   href,
   compact = false,
+  enableShareActions = true,
 }: CustomBadgeCardProps) {
+  const { user } = useAuthProgress();
+  const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+
   const cfg = tierConfig[tier];
   const isCompleted = completionPercent >= 100;
+  const resolvedRecipient =
+    recipientName || user?.name || "Guest Python Learner";
+  const resolvedModuleTitle = moduleTitle || badgeTitle;
+  const showActions = enableShareActions && !compact && answeredCount > 0;
 
-  const content = (
-    <div
-      className={cn(
-        "relative flex flex-col justify-between rounded-2xl border transition-all duration-300",
-        compact ? "p-4" : "p-5",
-        cfg.containerClass,
-        href && "hover:-translate-y-0.5 hover:border-emerald-400/60"
-      )}
-    >
+  async function handleDownload() {
+    setDownloading(true);
+    try {
+      await downloadBadgeCardPng({
+        badgeTitle,
+        moduleTitle: resolvedModuleTitle,
+        recipientName: resolvedRecipient,
+        tier,
+        scoreOutOf100,
+        completionPercent,
+        answeredCount,
+        totalQuestions,
+      });
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  async function handleCopySummary() {
+    const summaryText = buildBadgeShareSummary({
+      badgeTitle,
+      moduleTitle: resolvedModuleTitle,
+      recipientName: resolvedRecipient,
+      tier,
+      scoreOutOf100,
+      completionPercent,
+      answeredCount,
+      totalQuestions,
+    });
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard failure if blocked
+    }
+  }
+
+  const mainBody = (
+    <>
       <div>
         <div className="flex items-start justify-between gap-3">
           {/* Custom Badge Emblem */}
@@ -127,12 +185,27 @@ export function CustomBadgeCard({
         </div>
 
         <div className="mt-3.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            {cfg.label}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              {cfg.label}
+            </span>
+            {answeredCount > 0 && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-slate-300">
+                <User className="h-3 w-3 text-emerald-400" />
+                <span className="max-w-[130px] truncate">
+                  {resolvedRecipient}
+                </span>
+              </span>
+            )}
           </div>
           <h4 className="mt-0.5 text-base font-bold text-white">
             {badgeTitle}
           </h4>
+          {moduleTitle && (
+            <div className="mt-0.5 text-xs font-medium text-cyan-300/90">
+              {moduleTitle}
+            </div>
+          )}
           <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400">
             {subtitle}
           </p>
@@ -140,10 +213,10 @@ export function CustomBadgeCard({
       </div>
 
       {/* Progress Bar & 100-Point Score */}
-      <div className="mt-4 pt-3 border-t border-slate-800/80">
+      <div className="mt-4 border-t border-slate-800/80 pt-3">
         <div className="mb-1.5 flex items-center justify-between text-xs">
           <span className="text-slate-400">
-            {answeredCount}/{totalQuestions} questions
+            {answeredCount}/{totalQuestions} tasks
           </span>
           <span className="font-mono font-bold text-slate-100">
             Score: <span className="text-emerald-400">{scoreOutOf100}</span>/100
@@ -157,20 +230,63 @@ export function CustomBadgeCard({
                 ? "bg-gradient-to-r from-emerald-400 to-cyan-400"
                 : "bg-cyan-400"
             )}
-            style={{ width: `${Math.min(100, Math.max(0, completionPercent))}%` }}
+            style={{
+              width: `${Math.min(100, Math.max(0, completionPercent))}%`,
+            }}
           />
         </div>
       </div>
-    </div>
+    </>
   );
 
-  if (href) {
-    return (
-      <Link href={href} className="block focus:outline-none">
-        {content}
-      </Link>
-    );
-  }
+  return (
+    <div
+      className={cn(
+        "relative flex flex-col justify-between rounded-2xl border transition-all duration-300",
+        compact ? "p-4" : "p-5",
+        cfg.containerClass,
+        href && "hover:-translate-y-0.5 hover:border-emerald-400/60"
+      )}
+    >
+      {href ? (
+        <Link href={href} className="flex flex-1 flex-col justify-between focus:outline-none">
+          {mainBody}
+        </Link>
+      ) : (
+        <div className="flex flex-1 flex-col justify-between">{mainBody}</div>
+      )}
 
-  return content;
+      {showActions && (
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3">
+          <button
+            type="button"
+            disabled={downloading}
+            onClick={handleDownload}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-[#090D16]/85 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/15 hover:text-white disabled:opacity-60"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>{downloading ? "Exporting..." : "Download Badge Card"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopySummary}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-[#090D16]/85 px-3 py-1.5 text-[11px] font-semibold text-slate-300 transition-colors hover:border-cyan-400/50 hover:text-white"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <span className="text-emerald-300">Copied!</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5 text-cyan-400" />
+                <span>Copy Summary</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }

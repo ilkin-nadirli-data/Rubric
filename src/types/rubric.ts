@@ -82,6 +82,10 @@ export type EvaluationVerdict =
 export interface EvaluationResult {
   /** Overall question score on a 0-100 scale */
   score: number;
+  /** Separate 0-100 sub-score for Python code / logic / output accuracy */
+  codeAccuracyScore?: number;
+  /** Separate 0-100 sub-score for reasoning & explanation clarity */
+  clarityScore?: number;
   verdict: EvaluationVerdict;
   summary: string;
   whatIsRight: string[];
@@ -94,6 +98,18 @@ export interface EvaluationResult {
   keySlotUsed?: number;
   /** Non-sensitive explanation shown when Gemini keys fail and local fallback steps in */
   fallbackReason?: string;
+  timestamp: string;
+}
+
+export interface AttemptRecord {
+  id: string;
+  attemptNumber: number;
+  answer: string;
+  score: number;
+  codeAccuracyScore?: number;
+  clarityScore?: number;
+  verdict: EvaluationVerdict;
+  result: EvaluationResult;
   timestamp: string;
 }
 

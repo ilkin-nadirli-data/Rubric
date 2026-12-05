@@ -112,6 +112,8 @@ export const mockEvaluationProvider: EvaluationProvider = {
 
       return {
         score: Math.min(10, Math.max(4, wordCount * 2)),
+        codeAccuracyScore: 0,
+        clarityScore: Math.min(12, Math.max(4, wordCount * 3)),
         verdict: "Getting Started",
         summary:
           "Your submission is incomplete or missing the required Python code / traced output. Review the task criteria below and try again!",
@@ -230,9 +232,33 @@ export const mockEvaluationProvider: EvaluationProvider = {
     );
 
     const verdict = resolveVerdict(finalScore);
+    const codeAccuracyScore = Math.min(
+      100,
+      Math.max(
+        0,
+        Math.round(
+          totalWeight > 0
+            ? (rawCriterionPoints / totalWeight) * (hasCodeSignal ? 98 : 88)
+            : 0
+        )
+      )
+    );
+    const clarityScore = Math.min(
+      100,
+      Math.max(
+        12,
+        Math.round(
+          finalScore * 0.72 +
+            (hasReasoning ? 14 : 4) +
+            (wordCount >= 18 ? 10 : Math.min(8, wordCount / 2))
+        )
+      )
+    );
 
     return {
       score: finalScore,
+      codeAccuracyScore,
+      clarityScore,
       verdict,
       summary: buildSummary(verdict, module.title),
       whatIsRight,

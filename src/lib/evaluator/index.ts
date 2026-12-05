@@ -4,12 +4,14 @@ import {
   evaluateWithGeminiFailover,
   getConfiguredGeminiKeys,
 } from "./geminiEvaluator";
+import { evaluateInputGuardrail } from "./inputGuardrails";
 import { mockEvaluationProvider } from "./mockEvaluator";
 
 export { AllGeminiKeysFailedError };
 
 /**
  * Evaluates a learner's open-ended answer:
+ * 0. Validates input against empty, gibberish, keyboard-mash, or unmodified starter-code submissions.
  * 1. If 1..5 Gemini API keys (`GEMINI_API_KEY_1`..`GEMINI_API_KEY_5` or `GEMINI_API_KEY`)
  *    are configured on the server, uses Gemini AI with automatic multi-key + multi-model failover.
  * 2. If NO Gemini keys are configured, uses the built-in rubric engine directly.
@@ -22,6 +24,11 @@ export async function evaluateUserAnswer(params: {
   question: QuestionItem;
   answer: string;
 }): Promise<EvaluationResult> {
+  const guardrailResult = evaluateInputGuardrail(params);
+  if (guardrailResult) {
+    return guardrailResult;
+  }
+
   const keys = getConfiguredGeminiKeys();
 
   if (keys.length === 0) {

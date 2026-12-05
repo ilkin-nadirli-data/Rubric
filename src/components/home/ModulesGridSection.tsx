@@ -11,6 +11,7 @@ import {
   BrainCircuit,
   CheckCircle2,
   Clock,
+  Compass,
   FileCode2,
   Layers3,
   MessageSquareCode,
@@ -22,6 +23,7 @@ import { useAuthProgress } from "@/context/AuthProgressContext";
 import {
   computeModuleProgress,
   computeTrackProgress,
+  getWeakSpotRecommendation,
 } from "@/lib/progressStorage";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +43,7 @@ export function ModulesGridSection({ track }: ModulesGridSectionProps) {
   const { progress, user, openAuthModal } = useAuthProgress();
 
   const trackStats = computeTrackProgress(track, progress);
+  const weakSpot = getWeakSpotRecommendation(track, progress);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -136,6 +139,17 @@ export function ModulesGridSection({ track }: ModulesGridSectionProps) {
                     <span>View Full Track Roadmap</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
+
+                  {weakSpot && trackStats.answeredQuestions > 0 && (
+                    <Link
+                      href={`/modules/${weakSpot.moduleSlug}?q=${weakSpot.questionNumber}`}
+                      className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-4 py-2.5 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-400/20 hover:text-white sm:text-sm"
+                      title={`${weakSpot.moduleTitle} — ${weakSpot.reason}`}
+                    >
+                      <Compass className="h-4 w-4 text-cyan-400" />
+                      <span>Practice Weak Spot</span>
+                    </Link>
+                  )}
 
                   {!user && (
                     <button

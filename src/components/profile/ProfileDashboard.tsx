@@ -6,6 +6,8 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  Cloud,
+  Compass,
   Database,
   LogIn,
   LogOut,
@@ -18,12 +20,22 @@ import {
 import { LearningTrack } from "@/types/rubric";
 import { CustomBadgeCard } from "@/components/ui/CustomBadgeCard";
 import { useAuthProgress } from "@/context/AuthProgressContext";
-import { computeTrackProgress } from "@/lib/progressStorage";
+import {
+  computeTrackProgress,
+  getWeakSpotRecommendation,
+} from "@/lib/progressStorage";
 
 export function ProfileDashboard({ track }: { track: LearningTrack }) {
-  const { user, progress, openAuthModal, signInDemo, signOut } =
-    useAuthProgress();
+  const {
+    user,
+    progress,
+    isSupabaseBacked,
+    openAuthModal,
+    signInDemo,
+    signOut,
+  } = useAuthProgress();
   const trackStats = computeTrackProgress(track, progress);
+  const weakSpot = getWeakSpotRecommendation(track, progress);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
@@ -46,11 +58,21 @@ export function ProfileDashboard({ track }: { track: LearningTrack }) {
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-slate-400">{user.email}</p>
-                  <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
-                    <Database className="h-3.5 w-3.5 text-cyan-400" />
+                  <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                    {isSupabaseBacked || user.storageMode === "supabase" ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 font-medium text-emerald-300">
+                        <Cloud className="h-3.5 w-3.5" />
+                        <span>Cloud Synced via Supabase</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-0.5 font-medium text-cyan-300">
+                        <Database className="h-3.5 w-3.5" />
+                        <span>Saved Locally &amp; Session Cookie</span>
+                      </span>
+                    )}
                     <span>
-                      Progress, 0–100 scores, and earned badges are persisted to
-                      your personal account profile and session cookie.
+                      0–100 scores, attempt history, and earned badges stay tied
+                      to your account.
                     </span>
                   </p>
                 </>
@@ -172,6 +194,36 @@ export function ProfileDashboard({ track }: { track: LearningTrack }) {
         </div>
       </div>
 
+      {/* Practice Weak Spot Recommendation Card */}
+      {weakSpot && (
+        <div className="mt-7 flex flex-col justify-between gap-4 rounded-2xl border border-cyan-400/35 bg-gradient-to-r from-[#111827] via-[#162033] to-[#111827] p-5 sm:flex-row sm:items-center sm:p-6">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/35 bg-cyan-400/15 text-cyan-300">
+              <Compass className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                Recommended Next Step • Practice Weak Spot
+              </div>
+              <h2 className="mt-0.5 text-base font-bold text-white sm:text-lg">
+                {weakSpot.moduleTitle} (Task {weakSpot.questionNumber})
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-300 sm:text-sm">
+                {weakSpot.reason}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href={`/modules/${weakSpot.moduleSlug}?q=${weakSpot.questionNumber}`}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-5 py-2.5 text-xs font-bold text-[#090D16] transition-all hover:brightness-110 sm:text-sm"
+          >
+            <span>Practice Weak Spot</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
+
       {/* Master Track Badge */}
       <div className="mt-10">
         <h2 className="mb-4 text-xl font-bold text-white">
@@ -179,7 +231,8 @@ export function ProfileDashboard({ track }: { track: LearningTrack }) {
         </h2>
         <CustomBadgeCard
           badgeTitle={track.badgeTitle}
-          subtitle="Awarded for completing all 7 sub-modules (35 open-ended questions) in Python Basics. Tier scales with your 0–100 overall score."
+          moduleTitle={track.title}
+          subtitle={`Awarded for completing all ${trackStats.totalSubModules} sub-modules (${trackStats.totalQuestions} hands-on tasks) in Python Basics. Tier scales with your 0–100 overall score.`}
           tier={trackStats.badgeTier}
           completionPercent={trackStats.completionPercent}
           scoreOutOf100={trackStats.scoreOutOf100}
@@ -197,9 +250,9 @@ export function ProfileDashboard({ track }: { track: LearningTrack }) {
               Sub-Module Completion Badges ({trackStats.totalSubModules})
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              Every badge displays your exact completion percentage and your
-              0–100 sub-module score. Click any badge to practice or improve
-              your tier!
+              Every badge displays your name, completion percentage, and 0–100
+              sub-module score—and can be downloaded as a PNG certificate or
+              copied to share!
             </p>
           </div>
           <div className="text-xs text-slate-400">
@@ -214,7 +267,8 @@ export function ProfileDashboard({ track }: { track: LearningTrack }) {
             <CustomBadgeCard
               key={summary.moduleSlug}
               badgeTitle={summary.badgeTitle}
-              subtitle={`${summary.moduleTitle} — ${summary.badgeDescription}`}
+              moduleTitle={summary.moduleTitle}
+              subtitle={summary.badgeDescription}
               tier={summary.badgeTier}
               completionPercent={summary.completionPercent}
               scoreOutOf100={summary.scoreOutOf100}

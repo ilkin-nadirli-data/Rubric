@@ -34,6 +34,12 @@ export function Footer() {
           >
             Badges &amp; Profile
           </Link>
+          <Link
+            href="/admin"
+            className="transition-colors hover:text-cyan-400"
+          >
+            Admin
+          </Link>
           <span className="text-slate-600">Next.js • Gemini AI • R3F</span>
         </div>
       </div>
