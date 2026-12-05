@@ -33,7 +33,6 @@ export interface QuestionItem {
   codeContext?: string;
   expectedFocus: string[];
   criteria: ConceptCriterion[];
-  sampleStrongAnswer: string;
   idealApproachSummary: string;
 }
 

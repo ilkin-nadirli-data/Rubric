@@ -18,7 +18,6 @@ import {
   Target,
   Trophy,
   UserPlus,
-  Wand2,
 } from "lucide-react";
 import {
   EvaluationResult,
@@ -147,14 +146,6 @@ export function ModuleWorkspace({
     } finally {
       setIsEvaluating(false);
     }
-  }
-
-  function handleFillSample() {
-    setErrorMsg(null);
-    setDraftAnswers((prev) => ({
-      ...prev,
-      [activeQuestion.id]: activeQuestion.sampleStrongAnswer,
-    }));
   }
 
   function handleResetEditor() {
@@ -353,10 +344,10 @@ export function ModuleWorkspace({
           <div className="rounded-2xl border border-slate-800 bg-[#111827] p-6 sm:p-7">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-semibold text-cyan-300">
-                Question {activeQuestion.number} of {module.questions.length}
+                Task {activeQuestion.number} of {module.questions.length}
               </span>
               <span className="text-xs text-slate-400">
-                Explain in clear English + optional short Python snippet
+                Write your Python code, bug fix, or traced output
               </span>
             </div>
 
@@ -364,7 +355,7 @@ export function ModuleWorkspace({
               {activeQuestion.title}
             </h2>
 
-            <p className="mt-3 text-sm leading-relaxed text-slate-200 sm:text-base">
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-200 sm:text-base">
               {activeQuestion.prompt}
             </p>
 
@@ -406,7 +397,7 @@ export function ModuleWorkspace({
                   htmlFor="rubric-answer-input"
                   className="text-sm font-semibold text-slate-100"
                 >
-                  Your Open-Ended Answer
+                  Your Solution
                 </label>
                 {storedEntry && storedEntry.attempts > 0 && (
                   <span className="rounded-md border border-slate-700 bg-[#090D16] px-2 py-0.5 font-mono text-[11px] text-slate-400">
@@ -417,14 +408,6 @@ export function ModuleWorkspace({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleFillSample}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-xs font-medium text-cyan-300 transition-colors hover:bg-cyan-400/20"
-                >
-                  <Wand2 className="h-3.5 w-3.5" />
-                  <span>Try Sample Answer</span>
-                </button>
                 {currentAnswer.length > 0 && (
                   <button
                     type="button"
@@ -470,8 +453,8 @@ export function ModuleWorkspace({
                   handleCheckAnswer();
                 }
               }}
-              placeholder="Write your explanation here in clear, simple English... Feel free to include 1-2 lines of Python code to illustrate your answer."
-              className="w-full resize-y rounded-xl border border-slate-800 bg-[#090D16] p-4 text-sm leading-relaxed text-slate-100 placeholder:text-slate-500 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-base"
+              placeholder="Write your Python solution, bug fix, or traced output here..."
+              className="w-full resize-y rounded-xl border border-slate-800 bg-[#090D16] p-4 font-mono text-sm leading-relaxed text-slate-100 placeholder:font-sans placeholder:text-slate-500 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
 
             {errorMsg && (

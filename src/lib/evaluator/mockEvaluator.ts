@@ -97,7 +97,11 @@ export const mockEvaluationProvider: EvaluationProvider = {
     const hasCodeSignal = detectCodeOrSyntaxExample(trimmed);
     const hasReasoning = detectReasoningWords(normalized);
 
-    if (wordCount < 5 || trimmed.length < 18) {
+    const anyCriterionKeyword = question.criteria.some((c) =>
+      c.keywords.some((kw) => normalized.includes(kw.toLowerCase()))
+    );
+
+    if (trimmed.length < 2 || (!hasCodeSignal && !anyCriterionKeyword && wordCount < 3)) {
       const breakdown: CriterionScore[] = question.criteria.map((c) => ({
         id: c.id,
         label: c.label,
@@ -107,16 +111,16 @@ export const mockEvaluationProvider: EvaluationProvider = {
       }));
 
       return {
-        score: Math.min(12, Math.max(4, wordCount * 2)),
+        score: Math.min(10, Math.max(4, wordCount * 2)),
         verdict: "Getting Started",
         summary:
-          "Your response is very short. Open-ended questions work best when you explain *why* something happens and include a tiny Python example.",
+          "Your submission is incomplete or missing the required Python code / traced output. Review the task criteria below and try again!",
         whatIsRight: [
-          "You started an attempt—now expand your thoughts into 3–5 clear sentences.",
+          "You started an attempt—now write the Python code, bug fix, or step-by-step trace needed for this task.",
         ],
         whatIsMissing: question.criteria.map((c) => c.missingNote),
         howToImprove: [
-          "Explain how the Python feature works in plain English rather than writing just one or two words.",
+          "Check the starter code and expected output carefully before submitting.",
           ...question.criteria.slice(0, 2).map((c) => c.improvementTip),
         ],
         criteriaBreakdown: breakdown,
@@ -144,7 +148,7 @@ export const mockEvaluationProvider: EvaluationProvider = {
       if (matchedKeywords.length >= 2) {
         ratio = 1;
       } else if (matchedKeywords.length === 1) {
-        ratio = wordCount >= 24 ? 0.85 : 0.68;
+        ratio = hasCodeSignal || wordCount >= 12 ? 0.92 : 0.78;
       }
 
       const earned = Math.round(criterion.weight * ratio);

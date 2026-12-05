@@ -11,9 +11,9 @@ export const pythonBasicsTrack: LearningTrack = {
   id: "python-basics",
   slug: "python-basics",
   title: "Python Basics",
-  subtitle: "7 Guided Sub-Modules • 35 Open-Ended Questions",
+  subtitle: "8 Guided Sub-Modules • 40 Hands-On Challenges",
   description:
-    "Build real Python understanding step by step. Explain concepts in plain English, write short code snippets, earn a 0–100 score per sub-module, and unlock custom completion badges.",
+    "Solve HackerRank-style Python coding tasks, output predictions, and bug-fixing challenges. Receive instant 3-part AI rubric feedback, earn 0–100 sub-module scores, and unlock custom completion badges.",
   badgeTitle: "Python Basics Graduate",
   subModules: pythonBasicsSubModules,
 };
