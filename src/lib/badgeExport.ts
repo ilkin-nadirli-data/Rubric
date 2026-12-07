@@ -28,32 +28,32 @@ function resolveTierAccent(tier: BadgeTier): {
   switch (tier) {
     case "Mastery":
       return {
-        primary: "#1A8F5C",
-        secondary: "#137A4E",
+        primary: "#198754",
+        secondary: "#157347",
         tierLabel: "GOLD MASTERY TIER",
       };
     case "Proficient":
       return {
-        primary: "#1A8F5C",
-        secondary: "#137A4E",
+        primary: "#198754",
+        secondary: "#157347",
         tierLabel: "EMERALD PROFICIENT TIER",
       };
     case "Explorer":
       return {
-        primary: "#137A4E",
-        secondary: "#1A8F5C",
+        primary: "#157347",
+        secondary: "#198754",
         tierLabel: "FOREST EXPLORER TIER",
       };
     case "Finisher":
       return {
-        primary: "#1A8F5C",
-        secondary: "#137A4E",
+        primary: "#198754",
+        secondary: "#157347",
         tierLabel: "FINISHER TIER",
       };
     default:
       return {
-        primary: "#1A8F5C",
-        secondary: "#137A4E",
+        primary: "#198754",
+        secondary: "#157347",
         tierLabel: "PROGRESS SNAPSHOT",
       };
   }
@@ -79,9 +79,9 @@ export function buildBadgeSvgMarkup(payload: BadgeExportPayload): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="60%" stop-color="#F8FAF6" />
-      <stop offset="100%" stop-color="#E8F0E2" />
+      <stop offset="0%" stop-color="#F8FAF7" />
+      <stop offset="55%" stop-color="#EEF2EC" />
+      <stop offset="100%" stop-color="#E3ECE2" />
     </linearGradient>
     <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="${primary}" />
@@ -90,42 +90,42 @@ export function buildBadgeSvgMarkup(payload: BadgeExportPayload): string {
   </defs>
 
   <rect width="960" height="540" rx="28" fill="url(#bgGrad)" />
-  <rect x="20" y="20" width="920" height="500" rx="22" fill="none" stroke="#CFD8CA" stroke-width="2" />
+  <rect x="20" y="20" width="920" height="500" rx="22" fill="none" stroke="#C5D2C2" stroke-width="2" />
 
   <!-- Top Brand & Tier Pill -->
-  <rect x="64" y="58" width="160" height="36" rx="18" fill="#141816" />
-  <circle cx="88" cy="76" r="6" fill="#1A8F5C" />
-  <text x="104" y="81" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" letter-spacing="0.8">RUBRIC AI</text>
+  <rect x="64" y="58" width="160" height="36" rx="18" fill="#198754" />
+  <circle cx="88" cy="76" r="6" fill="#F8FAF7" />
+  <text x="104" y="81" fill="#F8FAF7" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" letter-spacing="0.8">RUBRIC AI</text>
 
-  <rect x="650" y="58" width="246" height="36" rx="18" fill="#DDF0E4" stroke="${primary}" stroke-opacity="0.35" stroke-width="1.5" />
-  <text x="773" y="81" text-anchor="middle" fill="#137A4E" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.2">${escapeXml(tierLabel)}</text>
+  <rect x="650" y="58" width="246" height="36" rx="18" fill="#DCE7DC" stroke="${primary}" stroke-opacity="0.35" stroke-width="1.5" />
+  <text x="773" y="81" text-anchor="middle" fill="#183326" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.2">${escapeXml(tierLabel)}</text>
 
   <!-- Learner Name -->
-  <text x="64" y="146" fill="#647068" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="600" letter-spacing="1.5">AWARDED TO</text>
-  <text x="64" y="188" fill="#141816" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="34" font-weight="800">${safeName}</text>
+  <text x="64" y="146" fill="#4F5E55" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="600" letter-spacing="1.5">AWARDED TO</text>
+  <text x="64" y="188" fill="#16211B" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="34" font-weight="800">${safeName}</text>
 
   <!-- Badge & Module Title -->
   <text x="64" y="252" fill="${primary}" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" font-weight="800">${safeBadge}</text>
-  <text x="64" y="286" fill="#647068" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="500">${safeModule}</text>
+  <text x="64" y="286" fill="#4F5E55" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="500">${safeModule}</text>
 
   <!-- Score & Completion Cards -->
-  <rect x="64" y="324" width="240" height="86" rx="16" fill="#FFFFFF" stroke="#E2E7DF" stroke-width="1.5" />
-  <text x="86" y="352" fill="#647068" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">SCORE OUT OF 100</text>
-  <text x="86" y="392" fill="#1A8F5C" font-family="ui-monospace, Consolas, monospace" font-size="30" font-weight="800">${payload.scoreOutOf100}/100</text>
+  <rect x="64" y="324" width="240" height="86" rx="16" fill="#F8FAF7" stroke="#D6DFD2" stroke-width="1.5" />
+  <text x="86" y="352" fill="#4F5E55" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">SCORE OUT OF 100</text>
+  <text x="86" y="392" fill="#198754" font-family="ui-monospace, Consolas, monospace" font-size="30" font-weight="800">${payload.scoreOutOf100}/100</text>
 
-  <rect x="324" y="324" width="240" height="86" rx="16" fill="#FFFFFF" stroke="#E2E7DF" stroke-width="1.5" />
-  <text x="346" y="352" fill="#647068" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">COMPLETION</text>
-  <text x="346" y="392" fill="#137A4E" font-family="ui-monospace, Consolas, monospace" font-size="30" font-weight="800">${clampedPct}%</text>
+  <rect x="324" y="324" width="240" height="86" rx="16" fill="#F8FAF7" stroke="#D6DFD2" stroke-width="1.5" />
+  <text x="346" y="352" fill="#4F5E55" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">COMPLETION</text>
+  <text x="346" y="392" fill="#157347" font-family="ui-monospace, Consolas, monospace" font-size="30" font-weight="800">${clampedPct}%</text>
 
-  <rect x="584" y="324" width="240" height="86" rx="16" fill="#FFFFFF" stroke="#E2E7DF" stroke-width="1.5" />
-  <text x="606" y="352" fill="#647068" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">TASKS COMPLETED</text>
-  <text x="606" y="392" fill="#141816" font-family="ui-monospace, Consolas, monospace" font-size="30" font-weight="800">${payload.answeredCount}/${payload.totalQuestions}</text>
+  <rect x="584" y="324" width="240" height="86" rx="16" fill="#F8FAF7" stroke="#D6DFD2" stroke-width="1.5" />
+  <text x="606" y="352" fill="#4F5E55" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">TASKS COMPLETED</text>
+  <text x="606" y="392" fill="#16211B" font-family="ui-monospace, Consolas, monospace" font-size="30" font-weight="800">${payload.answeredCount}/${payload.totalQuestions}</text>
 
   <!-- Progress Bar -->
-  <rect x="64" y="436" width="760" height="10" rx="5" fill="#E8F0E2" />
+  <rect x="64" y="436" width="760" height="10" rx="5" fill="#DCE7DC" />
   <rect x="64" y="436" width="${Math.max(8, barWidth)}" height="10" rx="5" fill="url(#accentGrad)" />
 
-  <text x="64" y="482" fill="#647068" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">Verified Python Basics Rubric Evaluation • Issued ${issuedDate}</text>
+  <text x="64" y="482" fill="#4F5E55" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">Verified Python Basics Rubric Evaluation • Issued ${issuedDate}</text>
 </svg>`;
 }
 

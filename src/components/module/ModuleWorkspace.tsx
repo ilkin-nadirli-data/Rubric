@@ -48,10 +48,10 @@ interface ModuleWorkspaceProps {
 }
 
 const verdictBadgeStyles: Record<EvaluationVerdict, string> = {
-  Excellent: "border-[#1A8F5C] bg-[#1A8F5C] text-[#FFFFFF]",
-  Good: "border-[#1A8F5C]/30 bg-[#DDF0E4] text-[#137A4E]",
-  "Needs Practice": "border-[#D9A441]/45 bg-[#FEF7E6] text-[#7A4F00]",
-  "Getting Started": "border-[#D9534F]/35 bg-[#FDF3F2] text-[#B42318]",
+  Excellent: "border-[#157347] bg-[#198754] text-[#F8FAF7]",
+  Good: "border-[#198754]/30 bg-[#DCE7DC] text-[#183326]",
+  "Needs Practice": "border-[#C79A45]/45 bg-[#F7EEDB] text-[#6B4A0E]",
+  "Getting Started": "border-[#C75C52]/35 bg-[#F7EAE8] text-[#8F2D24]",
 };
 
 function formatAttemptTime(iso: string): string {
@@ -235,9 +235,9 @@ export function ModuleWorkspace({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/tracks/${module.parentTrackSlug}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#141816] transition-colors hover:border-[#1A8F5C] hover:bg-[#F8FAF6] sm:text-sm"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#D6DFD2] bg-[#F8FAF7] px-3.5 py-2 text-xs font-medium text-[#16211B] transition-colors hover:border-[#198754]/50 hover:bg-[#E3ECE2] sm:text-sm"
           >
-            <ArrowLeft className="h-4 w-4 text-[#1A8F5C]" />
+            <ArrowLeft className="h-4 w-4 text-[#198754]" />
             <span>{module.parentTrackTitle}</span>
           </Link>
         </div>
@@ -246,61 +246,61 @@ export function ModuleWorkspace({
           {prevModule && (
             <Link
               href={`/modules/${prevModule.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3 py-2 text-xs text-[#1D231F] transition-colors hover:border-[#CFD8CA] hover:bg-[#F8FAF6] hover:text-[#141816]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DFD2] bg-[#F8FAF7] px-3 py-2 text-xs text-[#183326] transition-colors hover:border-[#C5D1C1] hover:bg-[#E3ECE2] hover:text-[#16211B]"
               title={prevModule.title}
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#647068]" />
+              <ArrowLeft className="h-3.5 w-3.5 text-[#4F5E55]" />
               <span className="hidden sm:inline">Prev Sub-Module</span>
             </Link>
           )}
           {nextModule && (
             <Link
               href={`/modules/${nextModule.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3 py-2 text-xs text-[#1D231F] transition-colors hover:border-[#1A8F5C] hover:bg-[#F8FAF6] hover:text-[#141816]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DFD2] bg-[#F8FAF7] px-3 py-2 text-xs text-[#183326] transition-colors hover:border-[#198754]/50 hover:bg-[#E3ECE2] hover:text-[#16211B]"
               title={nextModule.title}
             >
               <span className="hidden sm:inline">Next Sub-Module</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#1A8F5C]" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#198754]" />
             </Link>
           )}
         </div>
       </div>
 
       {/* Sub-Module Header + Live 0-100 Score & Custom Completion Badge */}
-      <div className="mb-8 rounded-2xl border border-[#E2E7DF] bg-gradient-to-br from-[#FFFFFF] via-[#FFFFFF] to-[#E8F0E2]/70 p-6 shadow-sage-card sm:p-8">
+      <div className="mb-8 rounded-2xl border border-[#D6DFD2] bg-gradient-to-br from-[#F8FAF7] via-[#F5F8F3] to-[#E3ECE2] p-6 shadow-sage-card sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#1A8F5C]/25 bg-[#DDF0E4] text-[#1A8F5C]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#198754]/25 bg-[#DCE7DC] text-[#198754]">
               <ModuleIcon name={module.iconName} className="h-6 w-6" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-mono font-semibold uppercase tracking-wider text-[#1A8F5C]">
+                <span className="font-mono font-semibold uppercase tracking-wider text-[#198754]">
                   Sub-Module {String(module.order).padStart(2, "0")}
                 </span>
-                <span className="text-[#CFD8CA]">•</span>
-                <span className="text-[#647068]">{module.parentTrackTitle}</span>
-                <span className="rounded-full border border-[#E2E7DF] bg-[#F8FAF6] px-2.5 py-0.5 text-[11px] font-medium text-[#1D231F]">
+                <span className="text-[#C5D1C1]">•</span>
+                <span className="text-[#4F5E55]">{module.parentTrackTitle}</span>
+                <span className="rounded-full border border-[#C6D4C4] bg-[#E3ECE2] px-2.5 py-0.5 text-[11px] font-medium text-[#183326]">
                   {module.difficulty}
                 </span>
               </div>
-              <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#141816] sm:text-3xl">
+              <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#16211B] sm:text-3xl">
                 {module.title}
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#647068]">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4F5E55]">
                 {module.longDescription}
               </p>
             </div>
           </div>
 
-          {/* Sub-Module 100-Pt Score & Badge Widget — Deep Charcoal-Green */}
-          <div className="flex shrink-0 flex-col gap-2.5 rounded-2xl border border-[#1D231F] bg-[#141816] p-4 lg:min-w-[260px]">
+          {/* Sub-Module 100-Pt Score & Badge Widget — Soft Ivory Container */}
+          <div className="flex shrink-0 flex-col gap-2.5 rounded-2xl border border-[#D6DFD2] bg-[#F8FAF7] p-4 shadow-sage-card lg:min-w-[260px]">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#FFFFFF]">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#16211B]">
                 {modStats.isCompleted ? (
-                  <Trophy className="h-4 w-4 text-[#38C184]" />
+                  <Trophy className="h-4 w-4 text-[#198754]" />
                 ) : (
-                  <Award className="h-4 w-4 text-[#38C184]" />
+                  <Award className="h-4 w-4 text-[#198754]" />
                 )}
                 <span>{module.badgeTitle}</span>
               </div>
@@ -308,27 +308,27 @@ export function ModuleWorkspace({
                 className={cn(
                   "rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold",
                   modStats.isCompleted
-                    ? "border-[#1A8F5C] bg-[#1A8F5C] text-[#FFFFFF]"
-                    : "border-[#28312B] bg-[#1D231F] text-[#F4F7F5]"
+                    ? "border-[#157347] bg-[#198754] text-[#F8FAF7]"
+                    : "border-[#C6D4C4] bg-[#DCE7DC] text-[#183326]"
                 )}
               >
                 {modStats.completionPercent}% Completed
               </span>
             </div>
 
-            <div className="flex items-baseline justify-between text-xs text-[#A5B3AA]">
+            <div className="flex items-baseline justify-between text-xs text-[#4F5E55]">
               <span>
                 {modStats.answeredCount}/{modStats.totalQuestions} answered •{" "}
-                <strong className="text-[#FFFFFF]">{modStats.badgeTier}</strong>
+                <strong className="text-[#16211B]">{modStats.badgeTier}</strong>
               </span>
-              <span className="font-mono text-sm font-bold text-[#38C184]">
+              <span className="font-mono text-sm font-bold text-[#198754]">
                 {modStats.scoreOutOf100}/100
               </span>
             </div>
 
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1D231F]">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#DCE7DC]">
               <div
-                className="h-full rounded-full bg-[#1A8F5C] transition-all duration-500"
+                className="h-full rounded-full bg-[#198754] transition-all duration-500"
                 style={{ width: `${modStats.completionPercent}%` }}
               />
             </div>
@@ -337,9 +337,9 @@ export function ModuleWorkspace({
 
         {/* Celebratory Banner when Sub-Module Reaches 100% Completed */}
         {modStats.isCompleted && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1A8F5C]/35 bg-[#DDF0E4] px-4 py-3 text-xs text-[#141816]">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#198754]/35 bg-[#DCE7DC] px-4 py-3 text-xs text-[#16211B]">
             <div className="flex items-center gap-2">
-              <Trophy className="h-4 w-4 shrink-0 text-[#1A8F5C]" />
+              <Trophy className="h-4 w-4 shrink-0 text-[#198754]" />
               <span>
                 <strong>Badge Unlocked: {module.badgeTitle}</strong> (
                 {modStats.badgeTier} Tier • 100% Completed • Module Score:{" "}
@@ -348,15 +348,15 @@ export function ModuleWorkspace({
             </div>
             <Link
               href="/profile"
-              className="font-semibold text-[#137A4E] underline underline-offset-2 hover:text-[#141816]"
+              className="font-semibold text-[#157347] underline underline-offset-2 hover:text-[#16211B]"
             >
               Download or Share Badge on Profile →
             </Link>
           </div>
         )}
 
-        {/* 5 Question Selector Tabs — Active Emerald Pill */}
-        <div className="mt-7 grid grid-cols-1 gap-2.5 border-t border-[#E2E7DF] pt-6 sm:grid-cols-2 lg:grid-cols-5">
+        {/* 5 Question Selector Tabs — Active Green Pill */}
+        <div className="mt-7 grid grid-cols-1 gap-2.5 border-t border-[#D6DFD2] pt-6 sm:grid-cols-2 lg:grid-cols-5">
           {module.questions.map((q, idx) => {
             const isActive = idx === activeIndex;
             const qStats = progress[q.id];
@@ -373,15 +373,15 @@ export function ModuleWorkspace({
                 className={cn(
                   "flex items-center justify-between rounded-xl border px-3.5 py-3 text-left transition-all duration-200",
                   isActive
-                    ? "border-[#137A4E] bg-[#1A8F5C] text-[#FFFFFF] shadow-emerald-glow"
-                    : "border-[#E2E7DF] bg-[#FFFFFF] text-[#1D231F] hover:border-[#CFD8CA] hover:bg-[#F8FAF6] hover:text-[#141816]"
+                    ? "border-[#157347] bg-[#198754] text-[#F8FAF7] shadow-emerald-glow"
+                    : "border-[#D6DFD2] bg-[#F8FAF7] text-[#183326] hover:border-[#198754]/45 hover:bg-[#DCE7DC] hover:text-[#16211B]"
                 )}
               >
                 <div className="min-w-0 pr-2">
                   <div
                     className={cn(
                       "font-mono text-[11px] font-semibold uppercase tracking-wider",
-                      isActive ? "text-[#DDF0E4]" : "text-[#1A8F5C]"
+                      isActive ? "text-[#DCE7DC]" : "text-[#198754]"
                     )}
                   >
                     Task {q.number}
@@ -394,8 +394,8 @@ export function ModuleWorkspace({
                     className={cn(
                       "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold",
                       isActive
-                        ? "border-[#FFFFFF]/30 bg-[#137A4E] text-[#FFFFFF]"
-                        : "border-[#1A8F5C]/30 bg-[#DDF0E4] text-[#137A4E]"
+                        ? "border-[#F8FAF7]/35 bg-[#157347] text-[#F8FAF7]"
+                        : "border-[#198754]/30 bg-[#DCE7DC] text-[#183326]"
                     )}
                   >
                     <CheckCircle2 className="h-3 w-3" />
@@ -405,7 +405,7 @@ export function ModuleWorkspace({
                   <span
                     className={cn(
                       "h-2 w-2 shrink-0 rounded-full",
-                      isActive ? "bg-[#DDF0E4]" : "bg-[#CFD8CA]"
+                      isActive ? "bg-[#DCE7DC]" : "bg-[#C5D1C1]"
                     )}
                   />
                 )}
@@ -426,13 +426,13 @@ export function ModuleWorkspace({
           className="space-y-6"
         >
           {/* Question Prompt Card + 2-Tier Progressive Hints */}
-          <div className="rounded-2xl border border-[#E2E7DF] bg-[#FFFFFF] p-6 shadow-sage-card sm:p-7">
+          <div className="rounded-2xl border border-[#D6DFD2] bg-[#F8FAF7] p-6 shadow-sage-card sm:p-7">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1A8F5C]/25 bg-[#DDF0E4] px-3 py-1 font-mono text-xs font-semibold text-[#137A4E]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#198754]/25 bg-[#DCE7DC] px-3 py-1 font-mono text-xs font-semibold text-[#183326]">
                   Task {activeQuestion.number} of {module.questions.length}
                 </span>
-                <span className="text-xs text-[#647068]">
+                <span className="text-xs text-[#4F5E55]">
                   Write your Python code, bug fix, or traced output
                 </span>
               </div>
@@ -450,14 +450,14 @@ export function ModuleWorkspace({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors",
                   activeHintTier > 0
-                    ? "border-[#141816] bg-[#141816] text-[#FFFFFF]"
-                    : "border-[#CFD8CA] bg-[#F8FAF6] text-[#141816] hover:border-[#1A8F5C] hover:bg-[#DDF0E4]/50"
+                    ? "border-[#157347] bg-[#198754] text-[#F8FAF7]"
+                    : "border-[#C6D4C4] bg-[#E3ECE2] text-[#183326] hover:border-[#198754]/50 hover:bg-[#DCE7DC]"
                 )}
               >
                 <HelpCircle
                   className={cn(
                     "h-3.5 w-3.5",
-                    activeHintTier > 0 ? "text-[#38C184]" : "text-[#1A8F5C]"
+                    activeHintTier > 0 ? "text-[#F8FAF7]" : "text-[#198754]"
                   )}
                 />
                 <span>
@@ -468,21 +468,21 @@ export function ModuleWorkspace({
               </button>
             </div>
 
-            <h2 className="text-xl font-bold text-[#141816] sm:text-2xl">
+            <h2 className="text-xl font-bold text-[#16211B] sm:text-2xl">
               {activeQuestion.title}
             </h2>
 
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#1D231F] sm:text-base">
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#213028] sm:text-base">
               {activeQuestion.prompt}
             </p>
 
             {activeQuestion.codeContext && (
-              <div className="mt-5 overflow-x-auto rounded-xl border border-[#1D231F] bg-[#141816] p-4">
-                <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-[#A5B3AA]">
+              <div className="mt-5 overflow-x-auto rounded-xl border border-[#2B3B34] bg-[#1E2B25] p-4">
+                <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-[#9EB2A6]">
                   <span>snippet.py</span>
                   <span>Python 3</span>
                 </div>
-                <pre className="font-mono text-xs leading-relaxed text-[#DDF0E4] sm:text-sm">
+                <pre className="font-mono text-xs leading-relaxed text-[#DDEBE1] sm:text-sm">
                   <code>{activeQuestion.codeContext}</code>
                 </pre>
               </div>
@@ -497,10 +497,10 @@ export function ModuleWorkspace({
                   exit={{ opacity: 0, height: 0 }}
                   className="mt-5 overflow-hidden"
                 >
-                  <div className="space-y-3 rounded-xl border border-[#1A8F5C]/30 bg-[#E8F0E2]/70 p-4">
+                  <div className="space-y-3 rounded-xl border border-[#198754]/30 bg-[#E3ECE2] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-xs font-bold text-[#137A4E]">
-                        <Lightbulb className="h-4 w-4 text-[#1A8F5C]" />
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#183326]">
+                        <Lightbulb className="h-4 w-4 text-[#198754]" />
                         <span>Level 1 Hint — Concept & Approach Nudge</span>
                       </div>
                       <button
@@ -511,13 +511,13 @@ export function ModuleWorkspace({
                             [activeQuestion.id]: 0,
                           }))
                         }
-                        className="text-[11px] font-medium text-[#647068] hover:text-[#141816]"
+                        className="text-[11px] font-medium text-[#4F5E55] hover:text-[#16211B]"
                       >
                         Hide Hints
                       </button>
                     </div>
 
-                    <p className="text-xs leading-relaxed text-[#141816] sm:text-sm">
+                    <p className="text-xs leading-relaxed text-[#16211B] sm:text-sm">
                       {taskSupport.level1Hint}
                     </p>
 
@@ -531,24 +531,24 @@ export function ModuleWorkspace({
                               [activeQuestion.id]: 2,
                             }))
                           }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#137A4E] bg-[#1A8F5C] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] transition-colors hover:bg-[#137A4E]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#157347] bg-[#198754] px-3 py-1.5 text-xs font-semibold text-[#F8FAF7] transition-colors hover:bg-[#157347]"
                         >
                           <Sparkles className="h-3.5 w-3.5" />
                           <span>Reveal Level 2 Hint (Step-by-Step Structure)</span>
                         </button>
                       </div>
                     ) : (
-                      <div className="border-t border-[#CFD8CA] pt-3">
-                        <div className="mb-2 flex items-center gap-2 text-xs font-bold text-[#141816]">
-                          <Sparkles className="h-3.5 w-3.5 text-[#1A8F5C]" />
+                      <div className="border-t border-[#C6D4C4] pt-3">
+                        <div className="mb-2 flex items-center gap-2 text-xs font-bold text-[#16211B]">
+                          <Sparkles className="h-3.5 w-3.5 text-[#198754]" />
                           <span>
                             Level 2 Hint — Step-by-Step Structural Clues
                           </span>
                         </div>
-                        <ul className="space-y-1.5 text-xs leading-relaxed text-[#1D231F] sm:text-sm">
+                        <ul className="space-y-1.5 text-xs leading-relaxed text-[#213028] sm:text-sm">
                           {taskSupport.level2Steps.map((step, sIdx) => (
                             <li key={sIdx} className="flex items-start gap-2">
-                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1A8F5C]" />
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#198754]" />
                               <span>{step}</span>
                             </li>
                           ))}
@@ -560,16 +560,16 @@ export function ModuleWorkspace({
               )}
             </AnimatePresence>
 
-            <div className="mt-5 border-t border-[#E2E7DF] pt-4">
-              <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-[#1D231F]">
-                <Target className="h-3.5 w-3.5 text-[#1A8F5C]" />
+            <div className="mt-5 border-t border-[#D6DFD2] pt-4">
+              <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-[#183326]">
+                <Target className="h-3.5 w-3.5 text-[#198754]" />
                 <span>What the Rubric Looks For (100 Points Total):</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {activeQuestion.expectedFocus.map((focusItem) => (
                   <span
                     key={focusItem}
-                    className="rounded-lg border border-[#E2E7DF] bg-[#F8FAF6] px-3 py-1.5 text-xs text-[#141816]"
+                    className="rounded-lg border border-[#C6D4C4] bg-[#E3ECE2] px-3 py-1.5 text-xs text-[#183326]"
                   >
                     {focusItem}
                   </span>
@@ -595,17 +595,17 @@ export function ModuleWorkspace({
           />
 
           {/* Answer Input Card */}
-          <div className="rounded-2xl border border-[#E2E7DF] bg-[#FFFFFF] p-6 shadow-sage-card sm:p-7">
+          <div className="rounded-2xl border border-[#D6DFD2] bg-[#F8FAF7] p-6 shadow-sage-card sm:p-7">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <label
                   htmlFor="rubric-answer-input"
-                  className="text-sm font-semibold text-[#141816]"
+                  className="text-sm font-semibold text-[#16211B]"
                 >
                   Your Solution
                 </label>
                 {storedEntry && storedEntry.attempts > 0 && (
-                  <span className="rounded-md border border-[#E2E7DF] bg-[#F8FAF6] px-2 py-0.5 font-mono text-[11px] text-[#1D231F]">
+                  <span className="rounded-md border border-[#C6D4C4] bg-[#E3ECE2] px-2 py-0.5 font-mono text-[11px] text-[#183326]">
                     Attempts: {storedEntry.attempts} • Best:{" "}
                     {storedEntry.bestScore}/100
                   </span>
@@ -617,7 +617,7 @@ export function ModuleWorkspace({
                   <button
                     type="button"
                     onClick={handleResetEditor}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2E7DF] bg-[#F8FAF6] px-2.5 py-1 text-xs text-[#647068] transition-colors hover:border-[#CFD8CA] hover:text-[#141816]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#D6DFD2] bg-[#F2F5F0] px-2.5 py-1 text-xs text-[#4F5E55] transition-colors hover:border-[#C5D1C1] hover:text-[#16211B]"
                   >
                     <RotateCcw className="h-3 w-3" />
                     <span>Clear</span>
@@ -680,22 +680,22 @@ export function ModuleWorkspace({
               }}
               placeholder="Write your Python solution, bug fix, or traced output here..."
               spellCheck={false}
-              className="w-full resize-y rounded-xl border border-[#CFD8CA] bg-[#F8FAF6] p-4 font-mono text-sm leading-relaxed text-[#141816] placeholder:font-sans placeholder:text-[#647068]/75 focus:border-[#1A8F5C] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#1A8F5C]/20"
+              className="w-full resize-y rounded-xl border border-[#D6DFD2] bg-[#F2F5F0] p-4 font-mono text-sm leading-relaxed text-[#16211B] placeholder:font-sans placeholder:text-[#4F5E55]/75 focus:border-[#198754] focus:bg-[#F5F8F3] focus:outline-none focus:ring-2 focus:ring-[#198754]/20"
             />
 
             {errorMsg && (
-              <p className="mt-2.5 text-xs font-medium text-[#B42318]">
+              <p className="mt-2.5 text-xs font-medium text-[#8F2D24]">
                 {errorMsg}
               </p>
             )}
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-3 text-xs text-[#647068]">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#4F5E55]">
                 <span>{wordCount} words</span>
-                <span className="text-[#CFD8CA]">•</span>
+                <span className="text-[#C5D1C1]">•</span>
                 <span className="hidden sm:inline">
                   Submit:{" "}
-                  <kbd className="rounded border border-[#CFD8CA] bg-[#F8FAF6] px-1.5 py-0.5 font-mono text-[11px] text-[#141816]">
+                  <kbd className="rounded border border-[#D6DFD2] bg-[#F2F5F0] px-1.5 py-0.5 font-mono text-[11px] text-[#16211B]">
                     Ctrl + Enter
                   </kbd>
                 </span>
@@ -709,7 +709,7 @@ export function ModuleWorkspace({
                       setActiveIndex((prev) => Math.max(0, prev - 1));
                       setErrorMsg(null);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2E7DF] bg-[#F8FAF6] px-2.5 py-1 text-xs text-[#1D231F] transition-colors hover:border-[#CFD8CA] hover:text-[#141816] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#D6DFD2] bg-[#F2F5F0] px-2.5 py-1 text-xs text-[#183326] transition-colors hover:border-[#198754]/45 hover:bg-[#DCE7DC] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ArrowLeft className="h-3 w-3" />
                     <span>Prev Task</span>
@@ -723,7 +723,7 @@ export function ModuleWorkspace({
                       );
                       setErrorMsg(null);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2E7DF] bg-[#F8FAF6] px-2.5 py-1 text-xs text-[#1D231F] transition-colors hover:border-[#CFD8CA] hover:text-[#141816] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#D6DFD2] bg-[#F2F5F0] px-2.5 py-1 text-xs text-[#183326] transition-colors hover:border-[#198754]/45 hover:bg-[#DCE7DC] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <span>Next Task</span>
                     <ArrowRight className="h-3 w-3" />
@@ -735,7 +735,7 @@ export function ModuleWorkspace({
                 type="button"
                 disabled={isEvaluating}
                 onClick={handleCheckAnswer}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1A8F5C] px-6 py-3 text-sm font-semibold text-[#FFFFFF] shadow-emerald-glow transition-all duration-200 hover:bg-[#137A4E] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#198754] px-6 py-3 text-sm font-semibold text-[#F8FAF7] shadow-emerald-glow transition-all duration-200 hover:bg-[#157347] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isEvaluating ? (
                   <>
@@ -754,14 +754,14 @@ export function ModuleWorkspace({
 
           {/* Attempt History & Score Progression Timeline */}
           {attemptHistory.length > 0 && (
-            <div className="rounded-2xl border border-[#E2E7DF] bg-[#FFFFFF] p-5 shadow-sage-card sm:p-6">
+            <div className="rounded-2xl border border-[#D6DFD2] bg-[#F8FAF7] p-5 shadow-sage-card sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <History className="h-4 w-4 text-[#1A8F5C]" />
-                  <h3 className="text-sm font-bold text-[#141816]">
+                  <History className="h-4 w-4 text-[#198754]" />
+                  <h3 className="text-sm font-bold text-[#16211B]">
                     Attempt History & Score Progression
                   </h3>
-                  <span className="rounded-full border border-[#E2E7DF] bg-[#F8FAF6] px-2.5 py-0.5 font-mono text-[11px] text-[#647068]">
+                  <span className="rounded-full border border-[#D6DFD2] bg-[#F2F5F0] px-2.5 py-0.5 font-mono text-[11px] text-[#4F5E55]">
                     {attemptHistory.length}{" "}
                     {attemptHistory.length === 1 ? "attempt" : "attempts"}
                   </span>
@@ -772,11 +772,11 @@ export function ModuleWorkspace({
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold",
                       scoreDelta > 0
-                        ? "border-[#1A8F5C]/30 bg-[#DDF0E4] text-[#137A4E]"
-                        : "border-[#E2E7DF] bg-[#F8FAF6] text-[#1D231F]"
+                        ? "border-[#198754]/30 bg-[#DCE7DC] text-[#183326]"
+                        : "border-[#D6DFD2] bg-[#F2F5F0] text-[#183326]"
                     )}
                   >
-                    <TrendingUp className="h-3.5 w-3.5 text-[#1A8F5C]" />
+                    <TrendingUp className="h-3.5 w-3.5 text-[#198754]" />
                     <span>
                       Attempt 1: {firstAttemptScore}/100 → Latest:{" "}
                       {latestAttemptScore}/100 (
@@ -803,14 +803,14 @@ export function ModuleWorkspace({
                       className={cn(
                         "inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-all",
                         isSelected
-                          ? "border-[#137A4E] bg-[#1A8F5C] text-[#FFFFFF]"
-                          : "border-[#E2E7DF] bg-[#F8FAF6] text-[#1D231F] hover:border-[#CFD8CA] hover:text-[#141816]"
+                          ? "border-[#157347] bg-[#198754] text-[#F8FAF7]"
+                          : "border-[#D6DFD2] bg-[#F2F5F0] text-[#183326] hover:border-[#198754]/45 hover:bg-[#DCE7DC]"
                       )}
                     >
                       <span
                         className={cn(
                           "font-mono font-semibold",
-                          isSelected ? "text-[#DDF0E4]" : "text-[#647068]"
+                          isSelected ? "text-[#DCE7DC]" : "text-[#4F5E55]"
                         )}
                       >
                         #{att.attemptNumber}
@@ -818,7 +818,7 @@ export function ModuleWorkspace({
                       <span
                         className={cn(
                           "font-mono font-bold",
-                          isSelected ? "text-[#FFFFFF]" : "text-[#141816]"
+                          isSelected ? "text-[#F8FAF7]" : "text-[#16211B]"
                         )}
                       >
                         {att.score}/100
@@ -826,7 +826,7 @@ export function ModuleWorkspace({
                       <span
                         className={cn(
                           "hidden text-[11px] sm:inline",
-                          isSelected ? "text-[#FFFFFF]/85" : "text-[#647068]"
+                          isSelected ? "text-[#F8FAF7]/85" : "text-[#4F5E55]"
                         )}
                       >
                         {formatAttemptTime(att.timestamp)}
@@ -837,9 +837,9 @@ export function ModuleWorkspace({
               </div>
 
               {inspectedAttempt && (
-                <div className="mt-4 rounded-xl border border-[#1D231F] bg-[#141816] p-4">
+                <div className="mt-4 rounded-xl border border-[#2B3B34] bg-[#1E2B25] p-4">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#DDF0E4]">
+                    <span className="text-xs font-semibold text-[#DCE7DC]">
                       Viewing Past Submission — Attempt #
                       {inspectedAttempt.attemptNumber} (
                       {formatAttemptTime(inspectedAttempt.timestamp)})
@@ -854,20 +854,20 @@ export function ModuleWorkspace({
                           }));
                           setSelectedAttemptId(null);
                         }}
-                        className="rounded-lg border border-[#137A4E] bg-[#1A8F5C] px-2.5 py-1 text-[11px] font-semibold text-[#FFFFFF] hover:bg-[#137A4E]"
+                        className="rounded-lg border border-[#157347] bg-[#198754] px-2.5 py-1 text-[11px] font-semibold text-[#F8FAF7] hover:bg-[#157347]"
                       >
                         Restore Draft to Editor
                       </button>
                       <button
                         type="button"
                         onClick={() => setSelectedAttemptId(null)}
-                        className="rounded-lg border border-[#28312B] px-2.5 py-1 text-[11px] text-[#F4F7F5] hover:border-[#38C184]"
+                        className="rounded-lg border border-[#364940] px-2.5 py-1 text-[11px] text-[#DCE7DC] hover:border-[#63C795]"
                       >
                         Back to Latest Feedback
                       </button>
                     </div>
                   </div>
-                  <pre className="max-h-36 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#F4F7F5]">
+                  <pre className="max-h-36 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#EAF1EC]">
                     {inspectedAttempt.answer}
                   </pre>
                 </div>
@@ -883,14 +883,14 @@ export function ModuleWorkspace({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.35, ease: "easeOut" }}
-                className="rounded-2xl border border-[#1A8F5C]/40 bg-gradient-to-b from-[#FFFFFF] to-[#F8FAF6] p-6 shadow-emerald-glow sm:p-8"
+                className="rounded-2xl border border-[#198754]/40 bg-gradient-to-b from-[#F8FAF7] to-[#F2F5F0] p-6 shadow-emerald-glow sm:p-8"
               >
                 {/* Top Summary & 0-100 Score + Code vs Clarity Sub-Scores */}
-                <div className="flex flex-col justify-between gap-6 border-b border-[#E2E7DF] pb-6 md:flex-row md:items-center">
+                <div className="flex flex-col justify-between gap-6 border-b border-[#D6DFD2] pb-6 md:flex-row md:items-center">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E7DF] bg-[#F8FAF6] px-3 py-1 font-mono text-[11px] text-[#141816]">
-                        <Sparkles className="h-3.5 w-3.5 text-[#1A8F5C]" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C6D4C4] bg-[#E3ECE2] px-3 py-1 font-mono text-[11px] text-[#183326]">
+                        <Sparkles className="h-3.5 w-3.5 text-[#198754]" />
                         {displayedResult.evaluatedBy === "gemini-ai"
                           ? "Gemini AI Evaluation"
                           : "Rubric Evaluation"}
@@ -904,19 +904,19 @@ export function ModuleWorkspace({
                         {displayedResult.verdict}
                       </span>
                       {inspectedAttempt && (
-                        <span className="rounded-full border border-[#1A8F5C]/30 bg-[#DDF0E4] px-3 py-1 font-mono text-[11px] font-semibold text-[#137A4E]">
+                        <span className="rounded-full border border-[#198754]/30 bg-[#DCE7DC] px-3 py-1 font-mono text-[11px] font-semibold text-[#183326]">
                           Attempt #{inspectedAttempt.attemptNumber}
                         </span>
                       )}
                     </div>
-                    <h3 className="text-xl font-bold text-[#141816]">
+                    <h3 className="text-xl font-bold text-[#16211B]">
                       Structured Rubric Feedback
                     </h3>
-                    <p className="max-w-2xl text-sm leading-relaxed text-[#647068]">
+                    <p className="max-w-2xl text-sm leading-relaxed text-[#4F5E55]">
                       {displayedResult.summary}
                     </p>
                     {displayedResult.fallbackReason && (
-                      <p className="max-w-2xl rounded-lg border border-[#E2E7DF] bg-[#F8FAF6] px-3 py-1.5 text-xs text-[#647068]">
+                      <p className="max-w-2xl rounded-lg border border-[#D6DFD2] bg-[#E8EEE5] px-3 py-1.5 text-xs text-[#4F5E55]">
                         {displayedResult.fallbackReason}
                       </p>
                     )}
@@ -926,19 +926,19 @@ export function ModuleWorkspace({
                       displayedResult.clarityScore !== undefined) && (
                       <div className="flex flex-wrap items-center gap-2.5 pt-1">
                         {displayedResult.codeAccuracyScore !== undefined && (
-                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#1A8F5C]/30 bg-[#DDF0E4] px-3 py-1.5 text-xs text-[#141816]">
-                            <Code2 className="h-3.5 w-3.5 text-[#1A8F5C]" />
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#198754]/30 bg-[#DCE7DC] px-3 py-1.5 text-xs text-[#183326]">
+                            <Code2 className="h-3.5 w-3.5 text-[#198754]" />
                             <span>Code & Logic Accuracy:</span>
-                            <strong className="font-mono text-[#137A4E]">
+                            <strong className="font-mono text-[#157347]">
                               {displayedResult.codeAccuracyScore}/100
                             </strong>
                           </span>
                         )}
                         {displayedResult.clarityScore !== undefined && (
-                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#CFD8CA] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#141816]">
-                            <FileText className="h-3.5 w-3.5 text-[#1A8F5C]" />
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#C6D4C4] bg-[#E3ECE2] px-3 py-1.5 text-xs text-[#183326]">
+                            <FileText className="h-3.5 w-3.5 text-[#198754]" />
                             <span>Explanation & Clarity:</span>
-                            <strong className="font-mono text-[#137A4E]">
+                            <strong className="font-mono text-[#157347]">
                               {displayedResult.clarityScore}/100
                             </strong>
                           </span>
@@ -947,17 +947,17 @@ export function ModuleWorkspace({
                     )}
                   </div>
 
-                  {/* Question Score out of 100 — Deep Charcoal-Green Badge */}
-                  <div className="flex shrink-0 items-center gap-4 self-start rounded-2xl border border-[#1D231F] bg-[#141816] px-5 py-4 md:self-auto">
+                  {/* Question Score out of 100 — Soft Sage-Tinted Score Card */}
+                  <div className="flex shrink-0 items-center gap-4 self-start rounded-2xl border border-[#198754]/35 bg-[#DCE7DC] px-5 py-4 md:self-auto">
                     <div>
-                      <div className="text-[11px] font-medium uppercase tracking-wider text-[#A5B3AA]">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#183326]">
                         Answer Score
                       </div>
                       <div className="mt-0.5 flex items-baseline gap-1">
-                        <span className="font-mono text-3xl font-extrabold text-[#38C184]">
+                        <span className="font-mono text-3xl font-extrabold text-[#157347]">
                           {displayedResult.score}
                         </span>
-                        <span className="font-mono text-sm text-[#A5B3AA]">
+                        <span className="font-mono text-sm text-[#4F5E55]">
                           / 100
                         </span>
                       </div>
@@ -966,8 +966,8 @@ export function ModuleWorkspace({
                 </div>
 
                 {/* Per-Criterion Breakdown Bars */}
-                <div className="mt-6 rounded-xl border border-[#E2E7DF] bg-[#F8FAF6] p-4 sm:p-5">
-                  <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#647068]">
+                <div className="mt-6 rounded-xl border border-[#D6DFD2] bg-[#EBF1E9] p-4 sm:p-5">
+                  <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#4F5E55]">
                     Criterion Breakdown (100-Point Scale)
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -979,28 +979,28 @@ export function ModuleWorkspace({
                       return (
                         <div
                           key={item.id}
-                          className="rounded-lg border border-[#E2E7DF] bg-[#FFFFFF] p-3"
+                          className="rounded-lg border border-[#D6DFD2] bg-[#F8FAF7] p-3"
                         >
                           <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="truncate font-medium text-[#141816]">
+                            <span className="truncate font-medium text-[#16211B]">
                               {item.label}
                             </span>
                             <span
                               className={cn(
                                 "font-mono font-semibold",
                                 item.matched
-                                  ? "text-[#1A8F5C]"
-                                  : "text-[#9A6700]"
+                                  ? "text-[#198754]"
+                                  : "text-[#8C5E14]"
                               )}
                             >
                               {item.score}/{item.maxScore}
                             </span>
                           </div>
-                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E8F0E2]">
+                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE7DC]">
                             <div
                               className={cn(
                                 "h-full rounded-full transition-all duration-500",
-                                item.matched ? "bg-[#1A8F5C]" : "bg-[#D9A441]"
+                                item.matched ? "bg-[#198754]" : "bg-[#C79A45]"
                               )}
                               style={{ width: `${pct}%` }}
                             />
@@ -1014,15 +1014,15 @@ export function ModuleWorkspace({
                 {/* 3 Core Feedback Columns: What's Right, What's Missing, How to Improve */}
                 <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
                   {/* 1. What's Right */}
-                  <div className="rounded-2xl border border-[#1A8F5C]/35 bg-[#FFFFFF] p-5">
-                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#137A4E]">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1A8F5C]" />
+                  <div className="rounded-2xl border border-[#198754]/35 bg-[#F8FAF7] p-5">
+                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#157347]">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#198754]" />
                       <span>What&apos;s Right</span>
                     </div>
-                    <ul className="space-y-2.5 text-sm leading-relaxed text-[#1D231F]">
+                    <ul className="space-y-2.5 text-sm leading-relaxed text-[#213028]">
                       {displayedResult.whatIsRight.map((point, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1A8F5C]" />
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#198754]" />
                           <span>{point}</span>
                         </li>
                       ))}
@@ -1030,15 +1030,15 @@ export function ModuleWorkspace({
                   </div>
 
                   {/* 2. What's Missing */}
-                  <div className="rounded-2xl border border-[#D9A441]/40 bg-[#FFFFFF] p-5">
-                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#8A5A00]">
-                      <AlertTriangle className="h-4 w-4 shrink-0 text-[#B7791F]" />
+                  <div className="rounded-2xl border border-[#C79A45]/40 bg-[#F8FAF7] p-5">
+                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#7A500D]">
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-[#9E6E19]" />
                       <span>What&apos;s Missing</span>
                     </div>
-                    <ul className="space-y-2.5 text-sm leading-relaxed text-[#1D231F]">
+                    <ul className="space-y-2.5 text-sm leading-relaxed text-[#213028]">
                       {displayedResult.whatIsMissing.map((point, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B7791F]" />
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9E6E19]" />
                           <span>{point}</span>
                         </li>
                       ))}
@@ -1046,15 +1046,15 @@ export function ModuleWorkspace({
                   </div>
 
                   {/* 3. How to Improve */}
-                  <div className="rounded-2xl border border-[#CFD8CA] bg-[#FFFFFF] p-5">
-                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#141816]">
-                      <Lightbulb className="h-4 w-4 shrink-0 text-[#1A8F5C]" />
+                  <div className="rounded-2xl border border-[#D6DFD2] bg-[#F8FAF7] p-5">
+                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#16211B]">
+                      <Lightbulb className="h-4 w-4 shrink-0 text-[#198754]" />
                       <span>How to Improve</span>
                     </div>
-                    <ul className="space-y-2.5 text-sm leading-relaxed text-[#1D231F]">
+                    <ul className="space-y-2.5 text-sm leading-relaxed text-[#213028]">
                       {displayedResult.howToImprove.map((point, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#141816]" />
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#16211B]" />
                           <span>{point}</span>
                         </li>
                       ))}
@@ -1063,9 +1063,9 @@ export function ModuleWorkspace({
                 </div>
 
                 {/* Mentor Tip + Next Question / Save Account Prompt */}
-                <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-[#1D231F] bg-[#141816] px-5 py-4 sm:flex-row sm:items-center">
-                  <p className="text-xs leading-relaxed text-[#F4F7F5]">
-                    <strong className="text-[#38C184]">Mentor Hint:</strong>{" "}
+                <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-[#C6D4C4] bg-[#E3ECE2] px-5 py-4 sm:flex-row sm:items-center">
+                  <p className="text-xs leading-relaxed text-[#183326]">
+                    <strong className="text-[#157347]">Mentor Hint:</strong>{" "}
                     {displayedResult.idealHint}
                   </p>
 
@@ -1074,9 +1074,9 @@ export function ModuleWorkspace({
                       <button
                         type="button"
                         onClick={() => openAuthModal("signup")}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#28312B] bg-[#1D231F] px-3.5 py-2 text-xs font-semibold text-[#F4F7F5] transition-colors hover:border-[#38C184] hover:text-[#FFFFFF]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#198754]/35 bg-[#F8FAF7] px-3.5 py-2 text-xs font-semibold text-[#183326] transition-colors hover:border-[#198754] hover:bg-[#DCE7DC]"
                       >
-                        <UserPlus className="h-3.5 w-3.5 text-[#38C184]" />
+                        <UserPlus className="h-3.5 w-3.5 text-[#198754]" />
                         <span>Save Score to Account</span>
                       </button>
                     )}
@@ -1088,7 +1088,7 @@ export function ModuleWorkspace({
                           setActiveIndex((prev) => prev + 1);
                           setErrorMsg(null);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#1A8F5C] px-4 py-2 text-xs font-semibold text-[#FFFFFF] transition-colors hover:bg-[#137A4E]"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#198754] px-4 py-2 text-xs font-semibold text-[#F8FAF7] transition-colors hover:bg-[#157347]"
                       >
                         <span>Next Task</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -1097,7 +1097,7 @@ export function ModuleWorkspace({
                       nextModule && (
                         <Link
                           href={`/modules/${nextModule.slug}`}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#1A8F5C] px-4 py-2 text-xs font-semibold text-[#FFFFFF] transition-colors hover:bg-[#137A4E]"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#198754] px-4 py-2 text-xs font-semibold text-[#F8FAF7] transition-colors hover:bg-[#157347]"
                         >
                           <span>Next Sub-Module</span>
                           <ArrowRight className="h-3.5 w-3.5" />

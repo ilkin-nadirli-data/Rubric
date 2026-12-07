@@ -19,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col bg-[#F8FAF6] text-[#141816] antialiased">
+      <body className="flex min-h-screen flex-col bg-[#EEF2EC] text-[#16211B] antialiased">
         <AuthProgressProvider>
           <Navbar />
           <AuthModal />

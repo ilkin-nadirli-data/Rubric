@@ -12,12 +12,12 @@ import { CompanionMood } from "@/lib/companionReactions";
 
 function MiniRaccoonFallback() {
   return (
-    <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#137A4E] via-[#141816] to-[#1D231F] text-[#F4F7F5]">
-      <div className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#1A8F5C]/50 bg-[#1A8F5C]/25">
-        <Search className="h-5 w-5 text-[#DDF0E4]" />
-        <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#38C184]" />
+    <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#064E3B]/70 via-[#111827] to-[#162033] text-emerald-300">
+      <div className="relative flex h-11 w-11 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/20">
+        <Search className="h-5 w-5 text-cyan-300" />
+        <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400" />
       </div>
-      <span className="mt-1 text-[9px] font-semibold tracking-wide text-[#DDF0E4]">
+      <span className="mt-1 text-[9px] font-semibold tracking-wide text-emerald-300">
         Raccoon
       </span>
     </div>
@@ -74,27 +74,27 @@ export default function MiniRaccoonCanvas({
             dom.addEventListener("webglcontextlost", handleContextLost, false);
           }}
         >
-          <ambientLight intensity={0.85} color="#FFFFFF" />
+          <ambientLight intensity={0.85} color="#E2E8F0" />
           <hemisphereLight
             intensity={0.75}
-            color="#DDF0E4"
-            groundColor="#141816"
+            color="#BAE6FD"
+            groundColor="#090D16"
           />
           <directionalLight
             position={[2.8, 4.2, 3.8]}
             intensity={1.65}
-            color="#FFFFFF"
+            color="#FFFBEB"
           />
           <pointLight
             position={[-2.6, 2.0, -1.8]}
             intensity={3.2}
-            color="#1A8F5C"
+            color="#10B981"
             distance={8}
           />
           <pointLight
             position={[2.2, 1.0, 2.2]}
             intensity={2.5}
-            color="#137A4E"
+            color="#22D3EE"
             distance={7}
           />
 

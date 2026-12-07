@@ -11,23 +11,24 @@ const config: Config = {
     extend: {
       colors: {
         rubric: {
-          bg: "#F8FAF6",
-          card: "#FFFFFF",
-          wash: "#E8F0E2",
-          tint: "#DDF0E4",
-          accent: "#1A8F5C",
-          accentDeep: "#137A4E",
-          dark: "#141816",
-          darkElevated: "#1D231F",
-          textOnDark: "#F4F7F5",
-          muted: "#647068",
-          border: "#E2E7DF",
-          borderStrong: "#CFD8CA",
-          // Legacy keys mapped cleanly to EcoTrack tokens
-          surface: "#FFFFFF",
-          elevated: "#E8F0E2",
-          emerald: "#1A8F5C",
-          cyan: "#137A4E",
+          bg: "#EEF2EC",
+          bgAlt: "#F2F5F0",
+          card: "#F8FAF7",
+          cardSubtle: "#F5F8F3",
+          chip: "#DCE7DC",
+          chipSoft: "#E3ECE2",
+          chipText: "#183326",
+          green: "#198754",
+          greenDeep: "#157347",
+          heading: "#16211B",
+          muted: "#4F5E55",
+          border: "#D6DFD2",
+          studio: "#1F2C27",
+          // Legacy keys mapped cleanly to soft light palette
+          surface: "#F8FAF7",
+          elevated: "#F5F8F3",
+          emerald: "#198754",
+          cyan: "#157347",
         },
       },
       fontFamily: {
@@ -36,12 +37,12 @@ const config: Config = {
       },
       backgroundImage: {
         "grid-pattern":
-          "linear-gradient(to right, rgba(20, 24, 22, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(20, 24, 22, 0.045) 1px, transparent 1px)",
+          "linear-gradient(to right, rgba(22, 33, 27, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(22, 33, 27, 0.045) 1px, transparent 1px)",
       },
       boxShadow: {
-        "emerald-glow": "0 12px 28px -8px rgba(26, 143, 92, 0.22)",
-        "cyan-glow": "0 12px 28px -8px rgba(19, 122, 78, 0.18)",
-        "sage-card": "0 6px 22px -10px rgba(20, 24, 22, 0.07)",
+        "emerald-glow": "0 10px 24px -8px rgba(25, 135, 84, 0.22)",
+        "cyan-glow": "0 10px 24px -8px rgba(21, 115, 71, 0.18)",
+        "sage-card": "0 8px 24px -12px rgba(22, 33, 27, 0.08)",
       },
     },
   },

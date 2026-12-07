@@ -35,14 +35,14 @@ export class SceneErrorBoundary extends Component<
 
 function FallbackRaccoonCard() {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center rounded-3xl border border-[#E2E7DF] bg-[#FFFFFF] p-8 text-center">
-      <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#1A8F5C]/30 bg-[#DDF0E4] text-[#1A8F5C] shadow-emerald-glow">
+    <div className="flex h-full w-full flex-col items-center justify-center rounded-3xl border border-slate-800 bg-[#111827]/90 p-8 text-center">
+      <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-400 shadow-emerald-glow">
         <Search className="h-10 w-10" />
       </div>
-      <p className="text-base font-semibold text-[#141816]">
+      <p className="text-base font-semibold text-slate-100">
         Rubric Detective Raccoon
       </p>
-      <p className="mt-1 max-w-xs text-xs text-[#647068]">
+      <p className="mt-1 max-w-xs text-xs text-slate-400">
         Your friendly AI mentor that inspects open-ended Python answers line by line.
       </p>
     </div>
@@ -228,7 +228,7 @@ export function DetectiveRaccoonCharacter({
         <mesh receiveShadow>
           <cylinderGeometry args={[1.18, 1.32, 0.14, 48]} />
           <meshStandardMaterial
-            color="#141816"
+            color="#111827"
             metalness={0.55}
             roughness={0.35}
           />
@@ -236,26 +236,26 @@ export function DetectiveRaccoonCharacter({
         <mesh position={[0, 0.075, 0]}>
           <cylinderGeometry args={[1.02, 1.06, 0.03, 48]} />
           <meshStandardMaterial
-            color="#1D231F"
+            color="#162033"
             metalness={0.4}
             roughness={0.3}
           />
         </mesh>
-        {/* Parlayan Emerald halqalar */}
+        {/* Parlayan Emerald və Cyan halqalar */}
         <mesh position={[0, 0.095, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <torusGeometry args={[1.04, 0.018, 16, 64]} />
           <meshStandardMaterial
-            color="#1A8F5C"
-            emissive="#1A8F5C"
-            emissiveIntensity={1.4}
+            color="#10B981"
+            emissive="#10B981"
+            emissiveIntensity={1.5}
           />
         </mesh>
         <mesh position={[0, 0.096, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.76, 0.011, 16, 64]} />
           <meshStandardMaterial
-            color="#38C184"
-            emissive="#1A8F5C"
-            emissiveIntensity={1.1}
+            color="#22D3EE"
+            emissive="#22D3EE"
+            emissiveIntensity={1.2}
           />
         </mesh>
       </group>
@@ -292,7 +292,7 @@ export function DetectiveRaccoonCharacter({
         <mesh castShadow receiveShadow position={[0, -0.04, 0]}>
           <cylinderGeometry args={[0.38, 0.56, 0.88, 32]} />
           <meshStandardMaterial
-            color="#0E5A38"
+            color="#064E3B"
             roughness={0.58}
             metalness={0.08}
           />
@@ -301,14 +301,14 @@ export function DetectiveRaccoonCharacter({
         {/* Plaşın alt ətək haşiyəsi */}
         <mesh position={[0, -0.46, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.55, 0.025, 14, 48]} />
-          <meshStandardMaterial color="#137A4E" roughness={0.5} />
+          <meshStandardMaterial color="#047857" roughness={0.5} />
         </mesh>
 
         {/* Çiyin üzərindəki Detektiv Plaş Pelerini (Inverness Capelet) */}
         <mesh castShadow position={[0, 0.22, -0.01]}>
           <cylinderGeometry args={[0.41, 0.57, 0.34, 32, 1, false]} />
           <meshStandardMaterial
-            color="#137A4E"
+            color="#065F46"
             roughness={0.52}
             metalness={0.1}
           />
@@ -317,19 +317,19 @@ export function DetectiveRaccoonCharacter({
         {/* Yuxarı qalxmış detektiv yaxalığı */}
         <mesh position={[0, 0.38, -0.04]} rotation={[0.15, 0, 0]}>
           <torusGeometry args={[0.36, 0.065, 16, 32, Math.PI * 1.35]} />
-          <meshStandardMaterial color="#1A8F5C" roughness={0.5} />
+          <meshStandardMaterial color="#047857" roughness={0.5} />
         </mesh>
 
         {/* Sinə köynəyi və Qalstuk */}
         <mesh position={[0, 0.27, 0.36]} rotation={[0.12, 0, 0]} scale={[0.9, 1.1, 0.4]}>
           <coneGeometry args={[0.16, 0.28, 4]} />
-          <meshStandardMaterial color="#FFFFFF" roughness={0.45} />
+          <meshStandardMaterial color="#F1F5F9" roughness={0.45} />
         </mesh>
         <mesh position={[0, 0.21, 0.41]} rotation={[0.08, 0, Math.PI]}>
           <coneGeometry args={[0.055, 0.24, 6]} />
           <meshStandardMaterial
-            color="#1A8F5C"
-            emissive="#137A4E"
+            color="#10B981"
+            emissive="#059669"
             emissiveIntensity={0.25}
             roughness={0.35}
           />
@@ -342,7 +342,7 @@ export function DetectiveRaccoonCharacter({
           position={[-0.14, 0.2, 0.39]}
           rotation={[0.08, 0.2, -0.26]}
         >
-          <meshStandardMaterial color="#1A8F5C" roughness={0.48} />
+          <meshStandardMaterial color="#047857" roughness={0.48} />
         </RoundedBox>
         <RoundedBox
           args={[0.12, 0.36, 0.05]}
@@ -350,7 +350,7 @@ export function DetectiveRaccoonCharacter({
           position={[0.14, 0.2, 0.39]}
           rotation={[0.08, -0.2, 0.26]}
         >
-          <meshStandardMaterial color="#1A8F5C" roughness={0.48} />
+          <meshStandardMaterial color="#047857" roughness={0.48} />
         </RoundedBox>
 
         {/* Bel kəməri və qızılı toqqa */}
@@ -405,7 +405,7 @@ export function DetectiveRaccoonCharacter({
       <group position={[-0.46, 0.44, 0.06]} rotation={[0.25, 0.15, 0.36]}>
         <mesh castShadow position={[0, -0.18, 0]}>
           <capsuleGeometry args={[0.115, 0.28, 12, 20]} />
-          <meshStandardMaterial color="#137A4E" roughness={0.55} />
+          <meshStandardMaterial color="#065F46" roughness={0.55} />
         </mesh>
         {/* Pəncə */}
         <mesh castShadow position={[0, -0.38, 0.04]}>
@@ -420,7 +420,7 @@ export function DetectiveRaccoonCharacter({
           rotation={[-0.4, 0.4, -0.2]}
         >
           <meshStandardMaterial
-            color="#141816"
+            color="#162033"
             metalness={0.5}
             roughness={0.2}
           />
@@ -431,8 +431,8 @@ export function DetectiveRaccoonCharacter({
         >
           <planeGeometry args={[0.21, 0.28]} />
           <meshStandardMaterial
-            color="#1A8F5C"
-            emissive="#1A8F5C"
+            color="#10B981"
+            emissive="#10B981"
             emissiveIntensity={0.65}
             transparent
             opacity={0.75}
@@ -445,12 +445,12 @@ export function DetectiveRaccoonCharacter({
         {/* Plaş qolu */}
         <mesh castShadow position={[0, -0.17, 0.08]} rotation={[-0.45, 0, 0]}>
           <capsuleGeometry args={[0.115, 0.28, 12, 20]} />
-          <meshStandardMaterial color="#137A4E" roughness={0.55} />
+          <meshStandardMaterial color="#065F46" roughness={0.55} />
         </mesh>
         {/* Manjet */}
         <mesh position={[0, -0.31, 0.18]} rotation={[Math.PI / 2 - 0.45, 0, 0]}>
           <torusGeometry args={[0.115, 0.025, 12, 28]} />
-          <meshStandardMaterial color="#1A8F5C" roughness={0.45} />
+          <meshStandardMaterial color="#047857" roughness={0.45} />
         </mesh>
         {/* Sağ Pəncə */}
         <mesh castShadow position={[0, -0.38, 0.24]}>
@@ -484,17 +484,17 @@ export function DetectiveRaccoonCharacter({
             <mesh>
               <torusGeometry args={[0.228, 0.01, 16, 48]} />
               <meshStandardMaterial
-                color="#1A8F5C"
-                emissive="#1A8F5C"
+                color="#10B981"
+                emissive="#10B981"
                 emissiveIntensity={1.1}
               />
             </mesh>
-            {/* Şəffaf parlayan Emerald linza */}
+            {/* Şəffaf parlayan Cyan linza */}
             <mesh rotation={[Math.PI / 2, 0, 0]}>
               <cylinderGeometry args={[0.225, 0.225, 0.018, 40]} />
               <meshPhysicalMaterial
-                color="#38C184"
-                emissive="#1A8F5C"
+                color="#22D3EE"
+                emissive="#22D3EE"
                 emissiveIntensity={0.35}
                 transparent
                 opacity={0.36}
@@ -507,10 +507,10 @@ export function DetectiveRaccoonCharacter({
             <mesh ref={scanRingRef} position={[0, 0, 0.016]}>
               <ringGeometry args={[0.14, 0.158, 32]} />
               <meshBasicMaterial
-                color="#DDF0E4"
+                color="#67E8F9"
                 side={THREE.DoubleSide}
                 transparent
-                opacity={0.85}
+                opacity={0.75}
               />
             </mesh>
           </group>
@@ -585,7 +585,7 @@ export function DetectiveRaccoonCharacter({
           </mesh>
           <mesh position={[0.01, 0, 0.048]} scale={[1, 1.05, 0.35]}>
             <sphereGeometry args={[0.068, 24, 24]} />
-            <meshStandardMaterial color="#1A8F5C" roughness={0.2} />
+            <meshStandardMaterial color="#10B981" roughness={0.2} />
           </mesh>
           <mesh position={[0.012, 0, 0.065]} scale={[1, 1.05, 0.3]}>
             <sphereGeometry args={[0.043, 20, 20]} />
@@ -610,7 +610,7 @@ export function DetectiveRaccoonCharacter({
           </mesh>
           <mesh position={[-0.01, 0, 0.048]} scale={[1, 1.05, 0.35]}>
             <sphereGeometry args={[0.068, 24, 24]} />
-            <meshStandardMaterial color="#1A8F5C" roughness={0.2} />
+            <meshStandardMaterial color="#10B981" roughness={0.2} />
           </mesh>
           <mesh position={[-0.012, 0, 0.065]} scale={[1, 1.05, 0.3]}>
             <sphereGeometry args={[0.043, 20, 20]} />
@@ -680,28 +680,28 @@ export function DetectiveRaccoonCharacter({
           {/* Şlyapa kənarı (Brim) */}
           <mesh castShadow scale={[1.12, 0.22, 1.24]}>
             <torusGeometry args={[0.47, 0.12, 18, 48]} />
-            <meshStandardMaterial color="#0E5A38" roughness={0.5} />
+            <meshStandardMaterial color="#064E3B" roughness={0.5} />
           </mesh>
           <mesh castShadow position={[0, 0.01, 0]} scale={[1.08, 1, 1.18]}>
             <cylinderGeometry args={[0.52, 0.55, 0.04, 40]} />
-            <meshStandardMaterial color="#0E5A38" roughness={0.52} />
+            <meshStandardMaterial color="#064E3B" roughness={0.52} />
           </mesh>
 
           {/* Şlyapa tac hissəsi (Crown) */}
           <mesh castShadow position={[0, 0.19, 0]} scale={[1.02, 0.92, 1.08]}>
             <cylinderGeometry args={[0.32, 0.43, 0.34, 36]} />
-            <meshStandardMaterial color="#137A4E" roughness={0.48} />
+            <meshStandardMaterial color="#065F46" roughness={0.48} />
           </mesh>
           <mesh castShadow position={[0, 0.33, 0]} scale={[1.02, 0.42, 1.08]}>
             <sphereGeometry args={[0.32, 32, 24]} />
-            <meshStandardMaterial color="#137A4E" roughness={0.48} />
+            <meshStandardMaterial color="#065F46" roughness={0.48} />
           </mesh>
 
           {/* Emerald şlyapa lenti və kiçik qızılı detektiv nişanı */}
           <mesh position={[0, 0.065, 0]} scale={[1.03, 1, 1.09]}>
             <cylinderGeometry args={[0.425, 0.44, 0.075, 36]} />
             <meshStandardMaterial
-              color="#1A8F5C"
+              color="#10B981"
               roughness={0.35}
               metalness={0.18}
             />
@@ -719,7 +719,7 @@ export function DetectiveRaccoonCharacter({
           {/* Şlyapa təpə düyməsi */}
           <mesh position={[0, 0.46, 0]}>
             <sphereGeometry args={[0.038, 16, 16]} />
-            <meshStandardMaterial color="#1A8F5C" roughness={0.45} />
+            <meshStandardMaterial color="#047857" roughness={0.45} />
           </mesh>
         </group>
       </group>
@@ -731,9 +731,9 @@ export function DetectiveRaccoonCharacter({
           <mesh position={[1.08, 0.42, 0.28]}>
             <octahedronGeometry args={[0.085, 0]} />
             <meshStandardMaterial
-              color="#1A8F5C"
-              emissive="#1A8F5C"
-              emissiveIntensity={0.95}
+              color="#22D3EE"
+              emissive="#22D3EE"
+              emissiveIntensity={1.1}
               roughness={0.2}
             />
           </mesh>
@@ -743,9 +743,9 @@ export function DetectiveRaccoonCharacter({
           <mesh position={[-1.02, 0.62, -0.15]}>
             <icosahedronGeometry args={[0.075, 0]} />
             <meshStandardMaterial
-              color="#137A4E"
-              emissive="#137A4E"
-              emissiveIntensity={0.95}
+              color="#10B981"
+              emissive="#10B981"
+              emissiveIntensity={1.1}
               roughness={0.2}
             />
           </mesh>
@@ -755,9 +755,9 @@ export function DetectiveRaccoonCharacter({
           <mesh position={[-0.86, -0.25, 0.55]} rotation={[0.4, 0.5, 0]}>
             <torusGeometry args={[0.07, 0.018, 12, 28]} />
             <meshStandardMaterial
-              color="#1A8F5C"
-              emissive="#1A8F5C"
-              emissiveIntensity={0.85}
+              color="#22D3EE"
+              emissive="#22D3EE"
+              emissiveIntensity={0.9}
             />
           </mesh>
         </Float>
@@ -797,7 +797,7 @@ export default function DetectiveRaccoonScene({
         {/* Arxa fon işıq oreolu */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-tr from-[#DDF0E4] via-[#E8F0E2]/70 to-transparent blur-3xl"
+          className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-tr from-emerald-500/15 via-cyan-400/10 to-transparent blur-3xl"
         />
 
         <Canvas
@@ -807,32 +807,32 @@ export default function DetectiveRaccoonScene({
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         >
           {/* Pixar-üslublu çoxqatlı studiya və rim işıqlandırması */}
-          <ambientLight intensity={0.78} color="#FFFFFF" />
+          <ambientLight intensity={0.65} color="#E2E8F0" />
           <hemisphereLight
-            intensity={0.75}
-            color="#FFFFFF"
-            groundColor="#DDF0E4"
+            intensity={0.7}
+            color="#BAE6FD"
+            groundColor="#090D16"
           />
           <directionalLight
             castShadow
             position={[3.2, 4.8, 4.2]}
             intensity={1.75}
-            color="#FFFFFF"
+            color="#FFFBEB"
             shadow-mapSize-width={1024}
             shadow-mapSize-height={1024}
           />
           {/* Emerald arxa kənar işığı (Rim Light) */}
           <pointLight
             position={[-3.2, 2.4, -2.2]}
-            intensity={3.6}
-            color="#1A8F5C"
+            intensity={4.2}
+            color="#10B981"
             distance={9}
           />
-          {/* Forest-Emerald ön-sağ vurğu işığı (Böyüdücü şüşə parıltısı üçün) */}
+          {/* Cyan ön-sağ vurğu işığı (Böyüdücü şüşə parıltısı üçün) */}
           <pointLight
             position={[2.6, 1.1, 2.6]}
-            intensity={2.8}
-            color="#137A4E"
+            intensity={3.1}
+            color="#22D3EE"
             distance={8}
           />
 
@@ -850,23 +850,23 @@ export default function DetectiveRaccoonScene({
             scale={[3.4, 3.2, 2.6]}
             size={2.1}
             speed={0.35}
-            opacity={0.45}
-            color="#1A8F5C"
+            opacity={0.55}
+            color="#22D3EE"
           />
 
           <ContactShadows
             position={[0, -1.18, 0]}
-            opacity={0.32}
+            opacity={0.55}
             scale={4.2}
-            blur={2.4}
+            blur={2.2}
             far={2.5}
-            color="#141816"
+            color="#020617"
           />
         </Canvas>
 
         {/* Subtle bottom scene status pill */}
-        <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#1D231F] bg-[#141816]/95 px-3.5 py-1.5 text-[11px] font-medium text-[#F4F7F5] shadow-md backdrop-blur-md">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-[#38C184]" />
+        <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-slate-800/90 bg-[#111827]/85 px-3.5 py-1.5 text-[11px] font-medium text-slate-300 backdrop-blur-md">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
           <span className="whitespace-nowrap">
             Detective Raccoon • Interactive 3D Mentor
           </span>

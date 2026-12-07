@@ -56,7 +56,7 @@ export default async function ModulePage({ params }: ModulePageProps) {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center text-sm text-[#647068]">
+        <div className="mx-auto max-w-6xl px-4 py-16 text-center text-sm text-[#4F5E55]">
           Loading sub-module workspace...
         </div>
       }

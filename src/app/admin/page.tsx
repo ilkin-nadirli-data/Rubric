@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function AdminPage() {
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F8FAF6]">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#EEF2EC]">
       <Navbar />
       <main className="flex-1">
         <AdminDashboardClient track={pythonBasicsTrack} />
