@@ -421,32 +421,32 @@ export function PythonSandboxRunner({
   const passedCount = outcomes ? outcomes.filter((o) => o.passed).length : 0;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#C5D0BC] bg-[#F7F9F5] shadow-sage-card">
+    <div className="overflow-hidden rounded-2xl border border-[#E2E7DF] bg-[#FFFFFF] shadow-sage-card">
       {/* Sandbox Header Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C5D0BC] bg-[#E4EADF] px-5 py-3.5 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E7DF] bg-[#F8FAF6] px-5 py-3.5 sm:px-6">
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           className="flex items-center gap-2.5 text-left"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1F261C] bg-[#171C15] text-[#93AB7E]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1A8F5C]/25 bg-[#DDF0E4] text-[#1A8F5C]">
             <Terminal className="h-4 w-4" />
           </span>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-bold text-[#171C15]">
+              <span className="text-sm font-bold text-[#141816]">
                 Interactive Python 3 Sandbox & Test Runner
               </span>
               <span
                 className={cn(
                   "rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold",
                   runtimeStatus === "ready"
-                    ? "border-[#171C15] bg-[#171C15] text-[#F5F7F2]"
+                    ? "border-[#1A8F5C] bg-[#1A8F5C] text-[#FFFFFF]"
                     : runtimeStatus === "loading"
-                      ? "border-[#7F996A] bg-[#DCE4D4] text-[#2F3E26]"
+                      ? "border-[#1A8F5C]/30 bg-[#DDF0E4] text-[#137A4E]"
                       : runtimeStatus === "offline"
-                        ? "border-[#A17835]/45 bg-[#F5ECD8] text-[#6B4E1B]"
-                        : "border-[#C5D0BC] bg-[#FFFFFF] text-[#5C6657]"
+                        ? "border-[#D9A441]/45 bg-[#FEF7E6] text-[#8A5A00]"
+                        : "border-[#E2E7DF] bg-[#FFFFFF] text-[#647068]"
                 )}
               >
                 {runtimeStatus === "ready"
@@ -458,7 +458,7 @@ export function PythonSandboxRunner({
                       : "On-Demand WASM"}
               </span>
             </div>
-            <p className="text-xs text-[#5C6657]">
+            <p className="text-xs text-[#647068]">
               {isOutputPrediction
                 ? "Trace the code first—open this scratchpad anytime to verify expressions."
                 : "Write, run, and verify live stdout & sample test cases before submitting."}
@@ -469,7 +469,7 @@ export function PythonSandboxRunner({
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5D0BC] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#171C15] transition-colors hover:border-[#7F996A]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#CFD8CA] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#141816] transition-colors hover:border-[#1A8F5C]"
         >
           <span>{isOpen ? "Hide Sandbox" : "Open Sandbox"}</span>
           {isOpen ? (
@@ -483,8 +483,8 @@ export function PythonSandboxRunner({
       {isOpen && (
         <div className="space-y-4 p-5 sm:p-6">
           {runtimeStatus === "offline" && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-[#A17835]/40 bg-[#F5ECD8] px-4 py-3 text-xs text-[#594015]">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#8A6426]" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#D9A441]/40 bg-[#FEF7E6] px-4 py-3 text-xs text-[#7A4F00]">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#B7791F]" />
               <span>
                 In-browser Python WebAssembly runtime could not be loaded (check
                 network access to CDN). You can still write and submit your
@@ -500,11 +500,11 @@ export function PythonSandboxRunner({
                 type="button"
                 disabled={isRunning}
                 onClick={handleRunPython}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#171C15] px-4 py-2 text-xs font-bold text-[#F5F7F2] transition-all hover:bg-[#1F261C] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1A8F5C] px-4 py-2 text-xs font-bold text-[#FFFFFF] shadow-emerald-glow transition-all hover:bg-[#137A4E] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isRunning ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#93AB7E]" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     <span>
                       {runtimeStatus === "loading"
                         ? "Booting Python..."
@@ -513,7 +513,7 @@ export function PythonSandboxRunner({
                   </>
                 ) : (
                   <>
-                    <Play className="h-3.5 w-3.5 fill-current text-[#93AB7E]" />
+                    <Play className="h-3.5 w-3.5 fill-current" />
                     <span>Run Code & Tests</span>
                   </>
                 )}
@@ -525,9 +525,9 @@ export function PythonSandboxRunner({
                   onSendToSolution(currentCode);
                   flashNotice("Copied into Your Solution box below!");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#7F996A]/55 bg-[#DCE4D4] px-3 py-2 text-xs font-semibold text-[#171C15] transition-colors hover:border-[#4A603A] hover:bg-[#D1DCC7]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#1A8F5C]/30 bg-[#DDF0E4] px-3 py-2 text-xs font-semibold text-[#137A4E] transition-colors hover:border-[#1A8F5C] hover:bg-[#CEE9D8]"
               >
-                <ArrowDownToLine className="h-3.5 w-3.5 text-[#4A603A]" />
+                <ArrowDownToLine className="h-3.5 w-3.5 text-[#1A8F5C]" />
                 <span>Copy to Solution Box</span>
               </button>
 
@@ -541,9 +541,9 @@ export function PythonSandboxRunner({
                     }));
                     flashNotice("Loaded code from Your Solution box!");
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#C5D0BC] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#171C15] transition-colors hover:border-[#7F996A]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFD8CA] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#141816] transition-colors hover:border-[#1A8F5C]"
                 >
-                  <ArrowUpFromLine className="h-3.5 w-3.5 text-[#5C6657]" />
+                  <ArrowUpFromLine className="h-3.5 w-3.5 text-[#647068]" />
                   <span>Load from Solution</span>
                 </button>
               )}
@@ -553,7 +553,7 @@ export function PythonSandboxRunner({
               <button
                 type="button"
                 onClick={() => setShowStdin((prev) => !prev)}
-                className="rounded-lg border border-[#C5D0BC] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] text-[#5C6657] transition-colors hover:border-[#7F996A] hover:text-[#171C15]"
+                className="rounded-lg border border-[#E2E7DF] bg-[#F8FAF6] px-2.5 py-1.5 text-[11px] text-[#647068] transition-colors hover:border-[#CFD8CA] hover:text-[#141816]"
               >
                 {showStdin ? "Hide input() values" : "Custom input()"}
               </button>
@@ -568,7 +568,7 @@ export function PythonSandboxRunner({
                   setRuntimeError(null);
                   setOutcomes(null);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#C5D0BC] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] text-[#5C6657] transition-colors hover:border-[#7F996A] hover:text-[#171C15]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E7DF] bg-[#F8FAF6] px-2.5 py-1.5 text-[11px] text-[#647068] transition-colors hover:border-[#CFD8CA] hover:text-[#141816]"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset</span>
@@ -577,14 +577,14 @@ export function PythonSandboxRunner({
           </div>
 
           {copiedNotice && (
-            <p className="text-xs font-semibold text-[#3B4E2E]">
+            <p className="text-xs font-semibold text-[#1A8F5C]">
               {copiedNotice}
             </p>
           )}
 
-          {/* Code Editor — Deep Olive-Charcoal Terminal Surface */}
-          <div className="rounded-xl border border-[#1F261C] bg-[#171C15] p-3.5">
-            <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-[#9EB08F]">
+          {/* Code Editor — Deep Charcoal-Green Terminal Surface */}
+          <div className="rounded-xl border border-[#1D231F] bg-[#141816] p-3.5">
+            <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-[#A5B3AA]">
               <span>sandbox.py</span>
               <span>Shift + Enter to Run</span>
             </div>
@@ -623,14 +623,14 @@ export function PythonSandboxRunner({
                 }
               }}
               spellCheck={false}
-              className="w-full resize-y bg-transparent font-mono text-xs leading-relaxed text-[#F5F7F2] focus:outline-none sm:text-sm"
+              className="w-full resize-y bg-transparent font-mono text-xs leading-relaxed text-[#F4F7F5] focus:outline-none sm:text-sm"
             />
           </div>
 
           {showStdin && (
-            <div className="rounded-xl border border-[#C5D0BC] bg-[#E4EADF] p-3">
-              <label className="mb-1.5 block text-[11px] font-medium text-[#273024]">
-                Simulated <code className="font-semibold text-[#171C15]">input()</code> lines
+            <div className="rounded-xl border border-[#E2E7DF] bg-[#F8FAF6] p-3">
+              <label className="mb-1.5 block text-[11px] font-medium text-[#1D231F]">
+                Simulated <code className="font-semibold text-[#137A4E]">input()</code> lines
                 (one value per line if your code calls <code>input()</code>):
               </label>
               <textarea
@@ -638,7 +638,7 @@ export function PythonSandboxRunner({
                 value={stdinText}
                 onChange={(e) => setStdinText(e.target.value)}
                 placeholder={"25\npython"}
-                className="w-full resize-y rounded-lg border border-[#C5D0BC] bg-[#FFFFFF] p-2 font-mono text-xs text-[#171C15] focus:border-[#7F996A] focus:outline-none"
+                className="w-full resize-y rounded-lg border border-[#CFD8CA] bg-[#FFFFFF] p-2 font-mono text-xs text-[#141816] focus:border-[#1A8F5C] focus:outline-none"
               />
             </div>
           )}
@@ -647,29 +647,29 @@ export function PythonSandboxRunner({
           {(stdout.length > 0 || runtimeError || outcomes) && (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {/* Live Console */}
-              <div className="rounded-xl border border-[#1F261C] bg-[#171C15] p-4">
-                <div className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#9EB08F]">
+              <div className="rounded-xl border border-[#1D231F] bg-[#141816] p-4">
+                <div className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#A5B3AA]">
                   <span>Console Output (stdout)</span>
                   <span
                     className={
-                      runtimeError ? "text-[#F4A69E]" : "text-[#93AB7E]"
+                      runtimeError ? "text-[#F99B93]" : "text-[#38C184]"
                     }
                   >
                     {runtimeError ? "Error" : "Exit 0"}
                   </span>
                 </div>
                 {stdout.length > 0 ? (
-                  <pre className="max-h-40 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#F5F7F2]">
+                  <pre className="max-h-40 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#F4F7F5]">
                     {stdout}
                   </pre>
                 ) : !runtimeError ? (
-                  <p className="font-mono text-xs italic text-[#9EB08F]/80">
+                  <p className="font-mono text-xs italic text-[#A5B3AA]/80">
                     (No output printed — use print(...) to inspect values)
                   </p>
                 ) : null}
 
                 {runtimeError && (
-                  <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-[#C27067]/45 bg-[#331B18] p-2.5 font-mono text-xs text-[#FAD2CE]">
+                  <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-[#D9534F]/45 bg-[#2E1918] p-2.5 font-mono text-xs text-[#FAD2CE]">
                     {runtimeError}
                   </pre>
                 )}
@@ -677,15 +677,15 @@ export function PythonSandboxRunner({
 
               {/* Sample Test Cases */}
               {outcomes && (
-                <div className="rounded-xl border border-[#C5D0BC] bg-[#FFFFFF] p-4">
-                  <div className="mb-2.5 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#5C6657]">
+                <div className="rounded-xl border border-[#E2E7DF] bg-[#F8FAF6] p-4">
+                  <div className="mb-2.5 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#647068]">
                     <span>Sample Test Checks</span>
                     <span
                       className={cn(
                         "font-bold",
                         passedCount === outcomes.length
-                          ? "text-[#3B4E2E]"
-                          : "text-[#8A6426]"
+                          ? "text-[#1A8F5C]"
+                          : "text-[#9A6700]"
                       )}
                     >
                       {passedCount}/{outcomes.length} Passed
@@ -699,20 +699,20 @@ export function PythonSandboxRunner({
                         className={cn(
                           "rounded-lg border px-3 py-2 text-xs",
                           tc.passed
-                            ? "border-[#7F996A]/50 bg-[#DCE4D4] text-[#171C15]"
-                            : "border-[#C7A15E]/50 bg-[#F7EEDB] text-[#4F3913]"
+                            ? "border-[#1A8F5C]/30 bg-[#DDF0E4] text-[#141816]"
+                            : "border-[#D9A441]/40 bg-[#FEF7E6] text-[#6E4700]"
                         )}
                       >
                         <div className="flex items-start gap-2">
                           {tc.passed ? (
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4A603A]" />
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1A8F5C]" />
                           ) : (
-                            <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9B6E23]" />
+                            <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B7791F]" />
                           )}
                           <div className="min-w-0">
                             <div className="font-medium">{tc.label}</div>
                             {tc.detail && !tc.passed && (
-                              <div className="mt-0.5 truncate font-mono text-[11px] text-[#5C6657]">
+                              <div className="mt-0.5 truncate font-mono text-[11px] text-[#647068]">
                                 {tc.detail}
                               </div>
                             )}

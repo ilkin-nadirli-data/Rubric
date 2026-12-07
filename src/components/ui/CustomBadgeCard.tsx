@@ -50,47 +50,47 @@ const tierConfig: Record<
     label: "Gold Mastery Tier",
     isDark: true,
     containerClass:
-      "border-[#1F261C] bg-gradient-to-br from-[#171C15] via-[#1F261C] to-[#263022] shadow-emerald-glow",
-    emblemClass: "border-[#93AB7E]/55 bg-[#7F996A]/25 text-[#DCE4D4]",
-    pillClass: "border-[#93AB7E]/50 bg-[#7F996A]/25 text-[#F5F7F2]",
+      "border-[#1D231F] bg-gradient-to-br from-[#141816] via-[#1D231F] to-[#133A29] shadow-emerald-glow",
+    emblemClass: "border-[#1A8F5C]/60 bg-[#1A8F5C] text-[#FFFFFF]",
+    pillClass: "border-[#1A8F5C] bg-[#1A8F5C] text-[#FFFFFF]",
   },
   Proficient: {
     label: "Emerald Proficient Tier",
-    isDark: true,
+    isDark: false,
     containerClass:
-      "border-[#1F261C] bg-gradient-to-br from-[#1F261C] to-[#171C15] shadow-emerald-glow",
-    emblemClass: "border-[#7F996A]/50 bg-[#7F996A]/20 text-[#93AB7E]",
-    pillClass: "border-[#7F996A]/45 bg-[#7F996A]/20 text-[#DCE4D4]",
+      "border-[#1A8F5C]/45 bg-gradient-to-br from-[#FFFFFF] via-[#FFFFFF] to-[#DDF0E4] shadow-emerald-glow",
+    emblemClass: "border-[#137A4E] bg-[#1A8F5C] text-[#FFFFFF]",
+    pillClass: "border-[#1A8F5C] bg-[#1A8F5C] text-[#FFFFFF]",
   },
   Explorer: {
     label: "Cyan Explorer Tier",
     isDark: false,
     containerClass:
-      "border-[#7F996A]/65 bg-gradient-to-br from-[#F7F9F5] via-[#FFFFFF] to-[#E4EADF] shadow-cyan-glow",
-    emblemClass: "border-[#7F996A]/55 bg-[#DCE4D4] text-[#2F3E26]",
-    pillClass: "border-[#7F996A]/50 bg-[#DCE4D4] text-[#171C15]",
+      "border-[#CFD8CA] bg-gradient-to-br from-[#FFFFFF] to-[#E8F0E2] shadow-sage-card",
+    emblemClass: "border-[#1A8F5C]/30 bg-[#DDF0E4] text-[#1A8F5C]",
+    pillClass: "border-[#1A8F5C]/30 bg-[#DDF0E4] text-[#137A4E]",
   },
   Finisher: {
     label: "Bronze Finisher Tier",
     isDark: false,
     containerClass:
-      "border-[#7F996A]/50 bg-gradient-to-br from-[#F7F9F5] to-[#E4EADF] shadow-sage-card",
-    emblemClass: "border-[#7F996A]/45 bg-[#DCE4D4] text-[#3B4E2E]",
-    pillClass: "border-[#7F996A]/40 bg-[#DCE4D4] text-[#2B3A22]",
+      "border-[#CFD8CA] bg-gradient-to-br from-[#FFFFFF] to-[#F8FAF6] shadow-sage-card",
+    emblemClass: "border-[#1A8F5C]/25 bg-[#DDF0E4] text-[#137A4E]",
+    pillClass: "border-[#1A8F5C]/25 bg-[#DDF0E4] text-[#137A4E]",
   },
   "In Progress": {
     label: "In Progress",
     isDark: false,
-    containerClass: "border-[#C5D0BC] bg-[#F7F9F5] shadow-sage-card",
-    emblemClass: "border-[#7F996A]/40 bg-[#DCE4D4] text-[#3B4E2E]",
-    pillClass: "border-[#7F996A]/40 bg-[#DCE4D4] text-[#2B3A22]",
+    containerClass: "border-[#E2E7DF] bg-[#FFFFFF] shadow-sage-card",
+    emblemClass: "border-[#1A8F5C]/25 bg-[#DDF0E4] text-[#1A8F5C]",
+    pillClass: "border-[#1A8F5C]/25 bg-[#DDF0E4] text-[#137A4E]",
   },
   Locked: {
     label: "Not Started",
     isDark: false,
-    containerClass: "border-[#C5D0BC] bg-[#F7F9F5]/75 opacity-90",
-    emblemClass: "border-[#C5D0BC] bg-[#E4EADF] text-[#5C6657]",
-    pillClass: "border-[#C5D0BC] bg-[#E4EADF] text-[#5C6657]",
+    containerClass: "border-[#E2E7DF] bg-[#FFFFFF]/80 opacity-90",
+    emblemClass: "border-[#E2E7DF] bg-[#F8FAF6] text-[#647068]",
+    pillClass: "border-[#E2E7DF] bg-[#F8FAF6] text-[#647068]",
   },
 };
 
@@ -196,7 +196,7 @@ export function CustomBadgeCard({
             <span
               className={cn(
                 "text-[11px] font-semibold uppercase tracking-wider",
-                cfg.isDark ? "text-[#9EB08F]" : "text-[#5C6657]"
+                cfg.isDark ? "text-[#A5B3AA]" : "text-[#647068]"
               )}
             >
               {cfg.label}
@@ -205,13 +205,13 @@ export function CustomBadgeCard({
               <span
                 className={cn(
                   "inline-flex items-center gap-1 text-[11px]",
-                  cfg.isDark ? "text-[#DCE4D4]" : "text-[#34402F]"
+                  cfg.isDark ? "text-[#F4F7F5]" : "text-[#1D231F]"
                 )}
               >
                 <User
                   className={cn(
                     "h-3 w-3",
-                    cfg.isDark ? "text-[#93AB7E]" : "text-[#5A7347]"
+                    cfg.isDark ? "text-[#38C184]" : "text-[#1A8F5C]"
                   )}
                 />
                 <span className="max-w-[130px] truncate">
@@ -223,7 +223,7 @@ export function CustomBadgeCard({
           <h4
             className={cn(
               "mt-0.5 text-base font-bold",
-              cfg.isDark ? "text-[#F5F7F2]" : "text-[#171C15]"
+              cfg.isDark ? "text-[#FFFFFF]" : "text-[#141816]"
             )}
           >
             {badgeTitle}
@@ -232,7 +232,7 @@ export function CustomBadgeCard({
             <div
               className={cn(
                 "mt-0.5 text-xs font-medium",
-                cfg.isDark ? "text-[#93AB7E]" : "text-[#4A603A]"
+                cfg.isDark ? "text-[#38C184]" : "text-[#1A8F5C]"
               )}
             >
               {moduleTitle}
@@ -241,7 +241,7 @@ export function CustomBadgeCard({
           <p
             className={cn(
               "mt-1 line-clamp-2 text-xs leading-relaxed",
-              cfg.isDark ? "text-[#DCE4D4]/80" : "text-[#5C6657]"
+              cfg.isDark ? "text-[#F4F7F5]/80" : "text-[#647068]"
             )}
           >
             {subtitle}
@@ -253,21 +253,21 @@ export function CustomBadgeCard({
       <div
         className={cn(
           "mt-4 border-t pt-3",
-          cfg.isDark ? "border-[#2E3829]" : "border-[#C5D0BC]"
+          cfg.isDark ? "border-[#28312B]" : "border-[#E2E7DF]"
         )}
       >
         <div className="mb-1.5 flex items-center justify-between text-xs">
-          <span className={cfg.isDark ? "text-[#9EB08F]" : "text-[#5C6657]"}>
+          <span className={cfg.isDark ? "text-[#A5B3AA]" : "text-[#647068]"}>
             {answeredCount}/{totalQuestions} tasks
           </span>
           <span
             className={cn(
               "font-mono font-bold",
-              cfg.isDark ? "text-[#F5F7F2]" : "text-[#171C15]"
+              cfg.isDark ? "text-[#FFFFFF]" : "text-[#141816]"
             )}
           >
             Score:{" "}
-            <span className={cfg.isDark ? "text-[#93AB7E]" : "text-[#4A603A]"}>
+            <span className={cfg.isDark ? "text-[#38C184]" : "text-[#1A8F5C]"}>
               {scoreOutOf100}
             </span>
             /100
@@ -276,17 +276,13 @@ export function CustomBadgeCard({
         <div
           className={cn(
             "h-1.5 w-full overflow-hidden rounded-full",
-            cfg.isDark ? "bg-[#2A3425]" : "bg-[#DCE4D4]"
+            cfg.isDark ? "bg-[#28312B]" : "bg-[#E8F0E2]"
           )}
         >
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",
-              cfg.isDark
-                ? "bg-gradient-to-r from-[#7F996A] to-[#DCE4D4]"
-                : isCompleted
-                  ? "bg-[#171C15]"
-                  : "bg-[#7F996A]"
+              cfg.isDark ? "bg-[#38C184]" : "bg-[#1A8F5C]"
             )}
             style={{
               width: `${Math.min(100, Math.max(0, completionPercent))}%`,
@@ -303,7 +299,7 @@ export function CustomBadgeCard({
         "relative flex flex-col justify-between rounded-2xl border transition-all duration-300",
         compact ? "p-4" : "p-5",
         cfg.containerClass,
-        href && "hover:-translate-y-0.5 hover:border-[#7F996A]"
+        href && "hover:-translate-y-0.5 hover:border-[#1A8F5C]"
       )}
     >
       {href ? (
@@ -318,19 +314,14 @@ export function CustomBadgeCard({
         <div
           className={cn(
             "mt-3.5 flex flex-wrap items-center gap-2 border-t pt-3",
-            cfg.isDark ? "border-[#2E3829]" : "border-[#C5D0BC]"
+            cfg.isDark ? "border-[#28312B]" : "border-[#E2E7DF]"
           )}
         >
           <button
             type="button"
             disabled={downloading}
             onClick={handleDownload}
-            className={cn(
-              "inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition-colors disabled:opacity-60",
-              cfg.isDark
-                ? "border-[#7F996A]/55 bg-[#93AB7E] text-[#171C15] hover:bg-[#DCE4D4]"
-                : "border-[#171C15] bg-[#171C15] text-[#F5F7F2] hover:bg-[#1F261C]"
-            )}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#137A4E] bg-[#1A8F5C] px-3 py-1.5 text-[11px] font-semibold text-[#FFFFFF] transition-colors hover:bg-[#137A4E] disabled:opacity-60"
           >
             <Download className="h-3.5 w-3.5" />
             <span>{downloading ? "Exporting..." : "Download Badge Card"}</span>
@@ -342,13 +333,13 @@ export function CustomBadgeCard({
             className={cn(
               "inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition-colors",
               cfg.isDark
-                ? "border-[#3A4834] bg-[#171C15] text-[#F5F7F2] hover:border-[#93AB7E]"
-                : "border-[#C5D0BC] bg-[#FFFFFF] text-[#171C15] hover:border-[#7F996A]"
+                ? "border-[#28312B] bg-[#1D231F] text-[#F4F7F5] hover:border-[#38C184]"
+                : "border-[#CFD8CA] bg-[#FFFFFF] text-[#141816] hover:border-[#1A8F5C]"
             )}
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#5A7347]" />
+                <Check className="h-3.5 w-3.5 text-[#1A8F5C]" />
                 <span>Copied!</span>
               </>
             ) : (

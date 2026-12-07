@@ -21,9 +21,9 @@ const DetectiveRaccoonScene = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex h-[400px] w-full items-center justify-center sm:h-[470px] lg:h-[540px]">
-        <div className="flex flex-col items-center gap-3 rounded-3xl border border-[#2E3829] bg-[#1F261C]/90 px-8 py-10 backdrop-blur-sm">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#7F996A]/35 border-t-[#93AB7E]" />
-          <span className="text-xs font-medium text-[#DCE4D4]">
+        <div className="flex flex-col items-center gap-3 rounded-3xl border border-[#E2E7DF] bg-[#FFFFFF]/90 px-8 py-10 backdrop-blur-sm">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#DDF0E4] border-t-[#1A8F5C]" />
+          <span className="text-xs font-medium text-[#647068]">
             Loading 3D Detective Scene...
           </span>
         </div>
@@ -63,20 +63,20 @@ export function HeroSection() {
       id="rubric-hero"
       data-rubric-hero="true"
       ref={heroRef}
-      className="relative overflow-x-clip border-b border-[#C5D0BC] pb-16 pt-10 sm:pb-24 sm:pt-14 lg:pb-28 lg:pt-16"
+      className="relative overflow-x-clip border-b border-[#E2E7DF] pb-16 pt-10 sm:pb-24 sm:pt-14 lg:pb-28 lg:pt-16"
     >
-      {/* Background grid and subtle glow */}
+      {/* Background grid and subtle soft green-tinted edge washes */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-grid-pattern bg-[size:36px_36px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_35%,#000_55%,transparent_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 -translate-x-1/2 rounded-full bg-[#7F996A]/20 blur-[110px]"
+        className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 -translate-x-1/2 rounded-full bg-[#DDF0E4] blur-[110px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-10 top-20 h-72 w-72 rounded-full bg-[#F7F9F5]/80 blur-[110px]"
+        className="pointer-events-none absolute right-10 top-20 h-72 w-72 rounded-full bg-[#E8F0E2] blur-[110px]"
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -88,25 +88,25 @@ export function HeroSection() {
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-start text-left lg:col-span-6"
           >
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#C5D0BC] bg-[#F7F9F5] px-3.5 py-1.5 text-xs font-medium text-[#2F3E26] shadow-sm">
-              <Sparkles className="h-3.5 w-3.5 text-[#5A7347]" />
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#1A8F5C]/25 bg-[#DDF0E4] px-3.5 py-1.5 text-xs font-semibold text-[#137A4E] shadow-sm">
+              <Sparkles className="h-3.5 w-3.5 text-[#1A8F5C]" />
               <span>AI-Powered Open-Ended Python Practice</span>
             </div>
 
-            <h1 className="text-4xl font-extrabold tracking-tight text-[#171C15] sm:text-5xl lg:text-6xl">
+            <h1 className="text-4xl font-extrabold tracking-tight text-[#141816] sm:text-5xl lg:text-6xl">
               Learn Python with{" "}
-              <span className="bg-gradient-to-r from-[#3F5331] via-[#5E784A] to-[#7F996A] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#1A8F5C] to-[#137A4E] bg-clip-text text-transparent">
                 Rubric
               </span>{" "}
               by explaining, not guessing.
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#424D3D] sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#647068] sm:text-lg">
               Go beyond multiple-choice quizzes. Answer open-ended{" "}
-              <strong className="font-semibold text-[#171C15]">Python Basics</strong>{" "}
+              <strong className="font-semibold text-[#141816]">Python Basics</strong>{" "}
               questions in your own words, get instant Gemini AI feedback on{" "}
-              <span className="font-semibold text-[#3D5230]">what&apos;s right</span>,{" "}
-              <span className="font-semibold text-[#4E663E]">what&apos;s missing</span>,
+              <span className="font-semibold text-[#1A8F5C]">what&apos;s right</span>,{" "}
+              <span className="font-semibold text-[#137A4E]">what&apos;s missing</span>,
               and earn 0–100 scores with custom completion badges.
             </p>
 
@@ -114,54 +114,54 @@ export function HeroSection() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 href="/tracks/python-basics"
-                className="group inline-flex items-center gap-2.5 rounded-2xl bg-[#171C15] px-6 py-3.5 text-sm font-semibold text-[#F5F7F2] shadow-emerald-glow transition-all duration-200 hover:bg-[#1F261C] active:scale-[0.99]"
+                className="group inline-flex items-center gap-2.5 rounded-2xl bg-[#1A8F5C] px-6 py-3.5 text-sm font-semibold text-[#FFFFFF] shadow-emerald-glow transition-all duration-200 hover:bg-[#137A4E] active:scale-[0.99]"
               >
                 <span>Open Python Basics</span>
-                <ArrowDownRight className="h-4 w-4 text-[#93AB7E] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                <ArrowDownRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
               </Link>
 
               <Link
                 href="/modules/intro-data-types"
-                className="inline-flex items-center gap-2 rounded-2xl border border-[#C5D0BC] bg-[#F7F9F5] px-5 py-3.5 text-sm font-semibold text-[#171C15] transition-all duration-200 hover:border-[#7F996A] hover:bg-[#FFFFFF]"
+                className="inline-flex items-center gap-2 rounded-2xl border border-[#CFD8CA] bg-[#FFFFFF] px-5 py-3.5 text-sm font-semibold text-[#141816] shadow-sage-card transition-all duration-200 hover:border-[#1A8F5C] hover:bg-[#F8FAF6]"
               >
-                <WandSparkles className="h-4 w-4 text-[#5A7347]" />
+                <WandSparkles className="h-4 w-4 text-[#1A8F5C]" />
                 <span>Start Sub-Module 1</span>
               </Link>
             </div>
 
             {/* Key Feature Strip */}
-            <div className="mt-10 grid w-full max-w-xl grid-cols-1 gap-3 border-t border-[#C5D0BC] pt-6 sm:grid-cols-3">
-              <div className="flex items-center gap-2.5 rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3.5 py-2.5 shadow-sage-card">
-                <Code2 className="h-4 w-4 shrink-0 text-[#5A7347]" />
+            <div className="mt-10 grid w-full max-w-xl grid-cols-1 gap-3 border-t border-[#E2E7DF] pt-6 sm:grid-cols-3">
+              <div className="flex items-center gap-2.5 rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3.5 py-2.5 shadow-sage-card">
+                <Code2 className="h-4 w-4 shrink-0 text-[#1A8F5C]" />
                 <div>
-                  <div className="text-xs font-bold text-[#171C15]">
+                  <div className="text-xs font-bold text-[#141816]">
                     7 Sub-Modules
                   </div>
-                  <div className="text-[11px] text-[#5C6657]">
+                  <div className="text-[11px] text-[#647068]">
                     35 Python Questions
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3.5 py-2.5 shadow-sage-card">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#5A7347]" />
+              <div className="flex items-center gap-2.5 rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3.5 py-2.5 shadow-sage-card">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1A8F5C]" />
                 <div>
-                  <div className="text-xs font-bold text-[#171C15]">
+                  <div className="text-xs font-bold text-[#141816]">
                     3-Part AI Feedback
                   </div>
-                  <div className="text-[11px] text-[#5C6657]">
+                  <div className="text-[11px] text-[#647068]">
                     Right • Missing • Improve
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3.5 py-2.5 shadow-sage-card">
-                <Award className="h-4 w-4 shrink-0 text-[#5A7347]" />
+              <div className="flex items-center gap-2.5 rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3.5 py-2.5 shadow-sage-card">
+                <Award className="h-4 w-4 shrink-0 text-[#1A8F5C]" />
                 <div>
-                  <div className="text-xs font-bold text-[#171C15]">
+                  <div className="text-xs font-bold text-[#141816]">
                     100-Pt Badges
                   </div>
-                  <div className="text-[11px] text-[#5C6657]">
+                  <div className="text-[11px] text-[#647068]">
                     Track % &amp; Tiers
                   </div>
                 </div>
@@ -176,7 +176,7 @@ export function HeroSection() {
             transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6"
           >
-            <div className="relative rounded-3xl border border-[#1F261C] bg-gradient-to-b from-[#1F261C] via-[#171C15] to-[#232B1F] p-2 shadow-2xl">
+            <div className="relative rounded-3xl border border-[#E2E7DF] bg-gradient-to-b from-[#FFFFFF] via-[#F8FAF6] to-[#E8F0E2] p-2 shadow-sage-card">
               <DetectiveRaccoonScene scrollProgress={scrollProgress} />
             </div>
           </motion.div>

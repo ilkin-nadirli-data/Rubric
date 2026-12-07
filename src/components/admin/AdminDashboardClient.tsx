@@ -205,9 +205,9 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3.5 py-2 text-xs font-medium text-[#171C15] transition-colors hover:border-[#7F996A] hover:bg-[#FFFFFF] sm:text-sm"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#141816] transition-colors hover:border-[#1A8F5C] hover:bg-[#F8FAF6] sm:text-sm"
         >
-          <ArrowLeft className="h-4 w-4 text-[#5A7347]" />
+          <ArrowLeft className="h-4 w-4 text-[#1A8F5C]" />
           <span>Back to Rubric</span>
         </Link>
 
@@ -216,17 +216,17 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
             <button
               type="button"
               onClick={() => fetchAdminData()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3.5 py-2 text-xs font-semibold text-[#171C15] transition-colors hover:border-[#7F996A] hover:bg-[#FFFFFF]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141816] transition-colors hover:border-[#1A8F5C] hover:bg-[#F8FAF6]"
             >
-              <RefreshCw className="h-3.5 w-3.5 text-[#5A7347]" />
+              <RefreshCw className="h-3.5 w-3.5 text-[#1A8F5C]" />
               <span>Refresh</span>
             </button>
             <button
               type="button"
               onClick={handleLockSession}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#171C15] bg-[#171C15] px-3.5 py-2 text-xs font-semibold text-[#F5F7F2] transition-colors hover:bg-[#1F261C]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#141816] bg-[#141816] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1D231F]"
             >
-              <Lock className="h-3.5 w-3.5 text-[#93AB7E]" />
+              <Lock className="h-3.5 w-3.5 text-[#38C184]" />
               <span>Lock Admin</span>
             </button>
           </div>
@@ -235,21 +235,21 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
 
       {/* Protected Gate when Unauthorized */}
       {!authorized ? (
-        <div className="mx-auto max-w-md rounded-3xl border border-[#C5D0BC] bg-[#F7F9F5] p-7 shadow-emerald-glow sm:p-8">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#1F261C] bg-[#171C15] text-[#93AB7E]">
+        <div className="mx-auto max-w-md rounded-3xl border border-[#E2E7DF] bg-[#FFFFFF] p-7 shadow-sage-card sm:p-8">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#1A8F5C]/25 bg-[#DDF0E4] text-[#1A8F5C]">
             <ShieldCheck className="h-6 w-6" />
           </div>
 
-          <h1 className="mt-4 text-2xl font-extrabold text-[#171C15]">
+          <h1 className="mt-4 text-2xl font-extrabold text-[#141816]">
             Protected Admin Overview
           </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#424D3D]">
+          <p className="mt-1.5 text-sm leading-relaxed text-[#647068]">
             Enter your configured{" "}
-            <code className="rounded border border-[#C5D0BC] bg-[#E4EADF] px-1.5 py-0.5 font-mono text-xs text-[#171C15]">
+            <code className="rounded border border-[#E2E7DF] bg-[#F8FAF6] px-1.5 py-0.5 font-mono text-xs text-[#137A4E]">
               ADMIN_ACCESS_KEY
             </code>{" "}
             (or sign in with the authorized{" "}
-            <code className="rounded border border-[#C5D0BC] bg-[#E4EADF] px-1.5 py-0.5 font-mono text-xs text-[#171C15]">
+            <code className="rounded border border-[#E2E7DF] bg-[#F8FAF6] px-1.5 py-0.5 font-mono text-xs text-[#137A4E]">
               ADMIN_EMAIL
             </code>{" "}
             account) to inspect registered learners, sub-module scores, and
@@ -257,7 +257,7 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
           </p>
 
           {!adminConfigured && (
-            <div className="mt-4 rounded-xl border border-[#C7A15E]/50 bg-[#F5ECD8] p-3.5 text-xs leading-relaxed text-[#594015]">
+            <div className="mt-4 rounded-xl border border-[#D9A441]/40 bg-[#FEF7E6] p-3.5 text-xs leading-relaxed text-[#7A4F00]">
               <strong>Setup Required:</strong> Set{" "}
               <code className="font-mono">ADMIN_ACCESS_KEY</code> or{" "}
               <code className="font-mono">ADMIN_EMAIL</code> in{" "}
@@ -274,24 +274,24 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
             className="mt-5 space-y-4"
           >
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#273024]">
+              <label className="mb-1.5 block text-xs font-semibold text-[#1D231F]">
                 Admin Access Key
               </label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#5C6657]" />
+                <KeyRound className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#647068]" />
                 <input
                   type="password"
                   required
                   value={adminKeyInput}
                   onChange={(e) => setAdminKeyInput(e.target.value)}
                   placeholder="Enter ADMIN_ACCESS_KEY..."
-                  className="w-full rounded-xl border border-[#C5D0BC] bg-[#FFFFFF] py-2.5 pl-10 pr-3.5 text-sm text-[#171C15] placeholder:text-[#5C6657]/70 focus:border-[#7F996A] focus:outline-none"
+                  className="w-full rounded-xl border border-[#CFD8CA] bg-[#F8FAF6] py-2.5 pl-10 pr-3.5 text-sm text-[#141816] placeholder:text-[#647068]/70 focus:border-[#1A8F5C] focus:bg-[#FFFFFF] focus:outline-none"
                 />
               </div>
             </div>
 
             {errorMsg && (
-              <div className="rounded-xl border border-[#B5544B]/40 bg-[#FBEAE8] px-3.5 py-2.5 text-xs font-medium text-[#7D2E27]">
+              <div className="rounded-xl border border-[#D9534F]/35 bg-[#FDF3F2] px-3.5 py-2.5 text-xs font-medium text-[#B42318]">
                 {errorMsg}
               </div>
             )}
@@ -299,16 +299,16 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
             <button
               type="submit"
               disabled={isLoading || !adminConfigured}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#171C15] py-3 text-sm font-semibold text-[#F5F7F2] shadow-emerald-glow transition-all hover:bg-[#1F261C] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1A8F5C] py-3 text-sm font-semibold text-[#FFFFFF] shadow-emerald-glow transition-all hover:bg-[#137A4E] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin text-[#93AB7E]" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Verifying...</span>
                 </>
               ) : (
                 <>
-                  <ShieldCheck className="h-4 w-4 text-[#93AB7E]" />
+                  <ShieldCheck className="h-4 w-4" />
                   <span>Unlock Admin Dashboard</span>
                 </>
               )}
@@ -318,17 +318,17 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
       ) : (
         /* Authorized Admin Dashboard */
         <div className="space-y-7">
-          <div className="rounded-3xl border border-[#1F261C] bg-gradient-to-br from-[#171C15] via-[#1F261C] to-[#171C15] p-6 shadow-emerald-glow sm:p-8">
+          <div className="rounded-3xl border border-[#CFD8CA] bg-gradient-to-br from-[#FFFFFF] via-[#FFFFFF] to-[#E8F0E2] p-6 shadow-sage-card sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#7F996A]/45 bg-[#7F996A]/20 px-3 py-1 text-xs font-semibold text-[#DCE4D4]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#93AB7E]" />
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#1A8F5C]/25 bg-[#DDF0E4] px-3 py-1 text-xs font-semibold text-[#137A4E]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#1A8F5C]" />
                   <span>Authorized Instructor / Admin View</span>
                 </div>
-                <h1 className="mt-2.5 text-2xl font-extrabold text-[#F5F7F2] sm:text-3xl">
+                <h1 className="mt-2.5 text-2xl font-extrabold text-[#141816] sm:text-3xl">
                   Rubric Learner Progress &amp; Badge Overview
                 </h1>
-                <p className="mt-1 text-sm text-[#DCE4D4]/80">
+                <p className="mt-1 text-sm text-[#647068]">
                   Monitor registered users, 0–100 sub-module scores, completion
                   rates, total attempts, and unlocked badges.
                 </p>
@@ -338,18 +338,18 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold",
                   supabaseConfigured
-                    ? "border-[#7F996A]/50 bg-[#7F996A]/25 text-[#F5F7F2]"
-                    : "border-[#7F996A]/40 bg-[#1F261C] text-[#DCE4D4]"
+                    ? "border-[#1A8F5C] bg-[#1A8F5C] text-[#FFFFFF]"
+                    : "border-[#CFD8CA] bg-[#FFFFFF] text-[#141816]"
                 )}
               >
                 {supabaseConfigured ? (
                   <>
-                    <Cloud className="h-3.5 w-3.5 text-[#93AB7E]" />
+                    <Cloud className="h-3.5 w-3.5" />
                     <span>Supabase Cloud Connected</span>
                   </>
                 ) : (
                   <>
-                    <Database className="h-3.5 w-3.5 text-[#93AB7E]" />
+                    <Database className="h-3.5 w-3.5 text-[#1A8F5C]" />
                     <span>Local Device Preview Mode</span>
                   </>
                 )}
@@ -357,53 +357,53 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
             </div>
 
             {serverNotice && (
-              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#7F996A]/40 bg-[#1F261C] px-4 py-3 text-xs leading-relaxed text-[#DCE4D4]">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#93AB7E]" />
+              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#1A8F5C]/25 bg-[#DDF0E4] px-4 py-3 text-xs leading-relaxed text-[#141816]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#1A8F5C]" />
                 <span>{serverNotice}</span>
               </div>
             )}
 
             {/* 4 Aggregate KPI Cards */}
             <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <div className="rounded-2xl border border-[#2E3829] bg-[#171C15] p-4">
-                <div className="flex items-center gap-2 text-xs text-[#9EB08F]">
-                  <Users className="h-4 w-4 text-[#93AB7E]" />
+              <div className="rounded-2xl border border-[#E2E7DF] bg-[#FFFFFF] p-4">
+                <div className="flex items-center gap-2 text-xs text-[#647068]">
+                  <Users className="h-4 w-4 text-[#1A8F5C]" />
                   <span>Registered Users</span>
                 </div>
-                <div className="mt-1.5 font-mono text-2xl font-extrabold text-[#F5F7F2]">
+                <div className="mt-1.5 font-mono text-2xl font-extrabold text-[#141816]">
                   {aggregateStats.count}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#2E3829] bg-[#171C15] p-4">
-                <div className="flex items-center gap-2 text-xs text-[#9EB08F]">
-                  <Target className="h-4 w-4 text-[#93AB7E]" />
+              <div className="rounded-2xl border border-[#E2E7DF] bg-[#FFFFFF] p-4">
+                <div className="flex items-center gap-2 text-xs text-[#647068]">
+                  <Target className="h-4 w-4 text-[#1A8F5C]" />
                   <span>Avg Track Score</span>
                 </div>
-                <div className="mt-1.5 font-mono text-2xl font-extrabold text-[#93AB7E]">
+                <div className="mt-1.5 font-mono text-2xl font-extrabold text-[#1A8F5C]">
                   {aggregateStats.avgScore}
-                  <span className="text-sm font-normal text-[#7E8C76]">
+                  <span className="text-sm font-normal text-[#647068]">
                     /100
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#2E3829] bg-[#171C15] p-4">
-                <div className="flex items-center gap-2 text-xs text-[#9EB08F]">
-                  <Award className="h-4 w-4 text-[#93AB7E]" />
+              <div className="rounded-2xl border border-[#E2E7DF] bg-[#FFFFFF] p-4">
+                <div className="flex items-center gap-2 text-xs text-[#647068]">
+                  <Award className="h-4 w-4 text-[#1A8F5C]" />
                   <span>Total Attempts</span>
                 </div>
-                <div className="mt-1.5 font-mono text-2xl font-extrabold text-[#DCE4D4]">
+                <div className="mt-1.5 font-mono text-2xl font-extrabold text-[#141816]">
                   {aggregateStats.totalAttempts}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#2E3829] bg-[#171C15] p-4">
-                <div className="flex items-center gap-2 text-xs text-[#9EB08F]">
-                  <Trophy className="h-4 w-4 text-[#DCE4D4]" />
+              <div className="rounded-2xl border border-[#E2E7DF] bg-[#FFFFFF] p-4">
+                <div className="flex items-center gap-2 text-xs text-[#647068]">
+                  <Trophy className="h-4 w-4 text-[#1A8F5C]" />
                   <span>Badges Earned</span>
                 </div>
-                <div className="mt-1.5 font-mono text-2xl font-extrabold text-[#DCE4D4]">
+                <div className="mt-1.5 font-mono text-2xl font-extrabold text-[#141816]">
                   {aggregateStats.totalBadges}
                 </div>
               </div>
@@ -411,26 +411,26 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
           </div>
 
           {/* Search & User Directory */}
-          <div className="rounded-2xl border border-[#C5D0BC] bg-[#F7F9F5] p-5 shadow-sage-card sm:p-6">
+          <div className="rounded-2xl border border-[#E2E7DF] bg-[#FFFFFF] p-5 shadow-sage-card sm:p-6">
             <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <h2 className="text-lg font-bold text-[#171C15]">
+              <h2 className="text-lg font-bold text-[#141816]">
                 Registered Learners ({filteredUsers.length})
               </h2>
 
               <div className="relative w-full sm:w-72">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#5C6657]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#647068]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter by name or email..."
-                  className="w-full rounded-xl border border-[#C5D0BC] bg-[#FFFFFF] py-2 pl-9 pr-3 text-xs text-[#171C15] placeholder:text-[#5C6657]/70 focus:border-[#7F996A] focus:outline-none"
+                  className="w-full rounded-xl border border-[#CFD8CA] bg-[#F8FAF6] py-2 pl-9 pr-3 text-xs text-[#141816] placeholder:text-[#647068]/70 focus:border-[#1A8F5C] focus:bg-[#FFFFFF] focus:outline-none"
                 />
               </div>
             </div>
 
             {filteredUsers.length === 0 ? (
-              <div className="rounded-2xl border border-[#C5D0BC] bg-[#FFFFFF] p-8 text-center text-sm text-[#5C6657]">
+              <div className="rounded-2xl border border-[#E2E7DF] bg-[#F8FAF6] p-8 text-center text-sm text-[#647068]">
                 No registered learner accounts found yet. Sign up or run the
                 1-Click Demo Account to populate learner records.
               </div>
@@ -441,7 +441,7 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
                   return (
                     <div
                       key={learner.id}
-                      className="rounded-2xl border border-[#C5D0BC] bg-[#FFFFFF] transition-colors hover:border-[#7F996A]"
+                      className="rounded-2xl border border-[#E2E7DF] bg-[#F8FAF6] transition-colors hover:border-[#1A8F5C]/50"
                     >
                       <button
                         type="button"
@@ -454,68 +454,68 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
                       >
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-base font-bold text-[#171C15]">
+                            <span className="text-base font-bold text-[#141816]">
                               {learner.name}
                             </span>
                             {learner.isDemo && (
-                              <span className="rounded-full border border-[#7F996A]/45 bg-[#DCE4D4] px-2 py-0.5 text-[10px] font-semibold text-[#2F3E26]">
+                              <span className="rounded-full border border-[#1A8F5C]/30 bg-[#DDF0E4] px-2 py-0.5 text-[10px] font-semibold text-[#137A4E]">
                                 Demo
                               </span>
                             )}
-                            <span className="rounded-full border border-[#C5D0BC] bg-[#E4EADF] px-2 py-0.5 font-mono text-[10px] text-[#5C6657]">
+                            <span className="rounded-full border border-[#E2E7DF] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10px] text-[#647068]">
                               {learner.source === "supabase"
                                 ? "Supabase"
                                 : "Local"}
                             </span>
                           </div>
-                          <div className="mt-0.5 text-xs text-[#5C6657]">
+                          <div className="mt-0.5 text-xs text-[#647068]">
                             {learner.email} • Joined{" "}
                             {new Date(learner.createdAt).toLocaleDateString()}
                           </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3">
-                          <div className="rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3 py-1.5 text-xs">
-                            <span className="text-[#5C6657]">Score: </span>
-                            <strong className="font-mono text-[#3B4E2E]">
+                          <div className="rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3 py-1.5 text-xs">
+                            <span className="text-[#647068]">Score: </span>
+                            <strong className="font-mono text-[#1A8F5C]">
                               {learner.trackScoreOutOf100}/100
                             </strong>
                           </div>
 
-                          <div className="rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3 py-1.5 text-xs">
-                            <span className="text-[#5C6657]">Completion: </span>
-                            <strong className="font-mono text-[#171C15]">
+                          <div className="rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3 py-1.5 text-xs">
+                            <span className="text-[#647068]">Completion: </span>
+                            <strong className="font-mono text-[#141816]">
                               {learner.trackCompletionPercent}%
                             </strong>
                           </div>
 
-                          <div className="rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3 py-1.5 text-xs">
-                            <span className="text-[#5C6657]">Attempts: </span>
-                            <strong className="font-mono text-[#171C15]">
+                          <div className="rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3 py-1.5 text-xs">
+                            <span className="text-[#647068]">Attempts: </span>
+                            <strong className="font-mono text-[#141816]">
                               {learner.totalAttempts}
                             </strong>
                           </div>
 
-                          <div className="rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3 py-1.5 text-xs">
-                            <span className="text-[#5C6657]">Badges: </span>
-                            <strong className="font-mono text-[#4A603A]">
+                          <div className="rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] px-3 py-1.5 text-xs">
+                            <span className="text-[#647068]">Badges: </span>
+                            <strong className="font-mono text-[#137A4E]">
                               {learner.badges.length}
                             </strong>
                           </div>
 
                           {isExpanded ? (
-                            <ChevronUp className="h-4 w-4 text-[#5C6657]" />
+                            <ChevronUp className="h-4 w-4 text-[#647068]" />
                           ) : (
-                            <ChevronDown className="h-4 w-4 text-[#5C6657]" />
+                            <ChevronDown className="h-4 w-4 text-[#647068]" />
                           )}
                         </div>
                       </button>
 
                       {isExpanded && (
-                        <div className="space-y-4 border-t border-[#C5D0BC] p-4 sm:p-5">
+                        <div className="space-y-4 border-t border-[#E2E7DF] p-4 sm:p-5">
                           {/* Sub-Module Progress Grid */}
                           <div>
-                            <div className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#5C6657]">
+                            <div className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#647068]">
                               Sub-Module Progress ({learner.completedSubModules}
                               /{learner.totalSubModules} Completed)
                             </div>
@@ -523,28 +523,23 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
                               {learner.modules.map((m) => (
                                 <div
                                   key={m.moduleSlug}
-                                  className="rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] p-3"
+                                  className="rounded-xl border border-[#E2E7DF] bg-[#FFFFFF] p-3"
                                 >
-                                  <div className="truncate text-xs font-semibold text-[#171C15]">
+                                  <div className="truncate text-xs font-semibold text-[#141816]">
                                     {m.moduleTitle}
                                   </div>
                                   <div className="mt-1.5 flex items-center justify-between font-mono text-[11px]">
-                                    <span className="text-[#5C6657]">
+                                    <span className="text-[#647068]">
                                       {m.completionPercent}% ({m.answeredCount}/
                                       {m.totalQuestions})
                                     </span>
-                                    <span className="font-bold text-[#3B4E2E]">
+                                    <span className="font-bold text-[#1A8F5C]">
                                       {m.scoreOutOf100}/100
                                     </span>
                                   </div>
-                                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE4D4]">
+                                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E8F0E2]">
                                     <div
-                                      className={cn(
-                                        "h-full rounded-full",
-                                        m.isCompleted
-                                          ? "bg-[#171C15]"
-                                          : "bg-[#7F996A]"
-                                      )}
+                                      className="h-full rounded-full bg-[#1A8F5C]"
                                       style={{
                                         width: `${m.completionPercent}%`,
                                       }}
@@ -558,18 +553,18 @@ export function AdminDashboardClient({ track }: { track: LearningTrack }) {
                           {/* Earned Badges */}
                           {learner.badges.length > 0 && (
                             <div>
-                              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5C6657]">
+                              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#647068]">
                                 Earned Badges
                               </div>
                               <div className="flex flex-wrap gap-2">
                                 {learner.badges.map((b) => (
                                   <span
                                     key={b.badgeSlug}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#171C15] bg-[#171C15] px-3 py-1 text-xs text-[#F5F7F2]"
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#137A4E] bg-[#1A8F5C] px-3 py-1 text-xs text-[#FFFFFF]"
                                   >
-                                    <Trophy className="h-3 w-3 text-[#93AB7E]" />
+                                    <Trophy className="h-3 w-3 text-[#DDF0E4]" />
                                     <strong>{b.badgeTitle}</strong>
-                                    <span className="font-mono text-[11px] text-[#DCE4D4]">
+                                    <span className="font-mono text-[11px] text-[#DDF0E4]">
                                       ({b.badgeTier} • {b.scoreOutOf100}/100)
                                     </span>
                                   </span>

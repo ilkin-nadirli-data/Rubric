@@ -4,17 +4,18 @@
 
 :root {
   color-scheme: light;
-  --rubric-bg: #e2e9dc;
-  --rubric-surface-soft: #dce4d4;
-  --rubric-card: #f7f9f5;
-  --rubric-input: #ffffff;
-  --rubric-dark: #171c15;
-  --rubric-dark-elevated: #1f261c;
-  --rubric-on-dark: #f5f7f2;
-  --rubric-accent: #7f996a;
-  --rubric-accent-soft: #93ab7e;
-  --rubric-muted: #5c6657;
-  --rubric-border: #c5d0bc;
+  --rubric-bg: #f8faf6;
+  --rubric-card: #ffffff;
+  --rubric-wash: #e8f0e2;
+  --rubric-tint: #ddf0e4;
+  --rubric-accent: #1a8f5c;
+  --rubric-accent-deep: #137a4e;
+  --rubric-dark: #141816;
+  --rubric-dark-elevated: #1d231f;
+  --rubric-on-dark: #f4f7f5;
+  --rubric-muted: #647068;
+  --rubric-border: #e2e7df;
+  --rubric-border-strong: #cfd8ca;
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
     Roboto, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas,
@@ -23,13 +24,13 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #e2e9dc;
+  background-color: #f8faf6;
   overflow-x: clip;
 }
 
 body {
-  background-color: #e2e9dc;
-  color: #171c15;
+  background-color: #f8faf6;
+  color: #141816;
   font-family: var(--font-sans);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -37,25 +38,25 @@ body {
 }
 
 ::selection {
-  background-color: rgba(127, 153, 106, 0.32);
-  color: #171c15;
+  background-color: rgba(26, 143, 92, 0.2);
+  color: #141816;
 }
 
-/* Clean olive-sage scrollbar */
+/* Crisp light EcoTrack scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #dce4d4;
+  background: #f1f5ee;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #b5c2aa;
+  background: #cfd8ca;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #7f996a;
+  background: #1a8f5c;
 }
