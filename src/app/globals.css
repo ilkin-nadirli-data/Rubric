@@ -3,7 +3,18 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --rubric-bg: #e2e9dc;
+  --rubric-surface-soft: #dce4d4;
+  --rubric-card: #f7f9f5;
+  --rubric-input: #ffffff;
+  --rubric-dark: #171c15;
+  --rubric-dark-elevated: #1f261c;
+  --rubric-on-dark: #f5f7f2;
+  --rubric-accent: #7f996a;
+  --rubric-accent-soft: #93ab7e;
+  --rubric-muted: #5c6657;
+  --rubric-border: #c5d0bc;
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
     Roboto, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas,
@@ -12,13 +23,13 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #090d16;
+  background-color: #e2e9dc;
   overflow-x: clip;
 }
 
 body {
-  background-color: #090d16;
-  color: #f1f5f9;
+  background-color: #e2e9dc;
+  color: #171c15;
   font-family: var(--font-sans);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -26,25 +37,25 @@ body {
 }
 
 ::selection {
-  background-color: rgba(16, 185, 129, 0.28);
-  color: #ffffff;
+  background-color: rgba(127, 153, 106, 0.32);
+  color: #171c15;
 }
 
-/* Səliqəli tünd scrollbar */
+/* Clean olive-sage scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: #dce4d4;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #b5c2aa;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #7f996a;
 }

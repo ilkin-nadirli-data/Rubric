@@ -17,7 +17,7 @@ const MiniRaccoonCanvas = dynamic(
     ssr: false,
     loading: () => (
       <div className="pointer-events-none flex h-full w-full items-center justify-center">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-400" />
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#7F996A]/35 border-t-[#93AB7E]" />
       </div>
     ),
   }
@@ -299,8 +299,8 @@ export function FloatingRaccoonCompanion() {
                   className={cn(
                     "pointer-events-none absolute z-20 w-max max-w-[190px] rounded-2xl border px-3 py-1.5 text-xs font-semibold shadow-xl backdrop-blur-md",
                     mood === "celebrating"
-                      ? "border-emerald-400/55 bg-[#111827]/95 text-emerald-200 shadow-emerald-glow"
-                      : "border-cyan-400/45 bg-[#111827]/95 text-slate-100 shadow-cyan-glow",
+                      ? "border-[#7F996A] bg-[#171C15]/95 text-[#F5F7F2] shadow-emerald-glow"
+                      : "border-[#C5D0BC] bg-[#F7F9F5]/95 text-[#171C15] shadow-sage-card",
                     bubblePlacementClasses
                   )}
                 >
@@ -309,8 +309,8 @@ export function FloatingRaccoonCompanion() {
                       className={cn(
                         "h-3 w-3 shrink-0",
                         mood === "celebrating"
-                          ? "text-emerald-400"
-                          : "text-cyan-400"
+                          ? "text-[#93AB7E]"
+                          : "text-[#5A7347]"
                       )}
                     />
                     <span>{bubbleText}</span>
@@ -331,18 +331,18 @@ export function FloatingRaccoonCompanion() {
               onPointerCancel={handlePointerEnd}
               style={{ touchAction: "none" }}
               className={cn(
-                "group pointer-events-auto relative flex h-full w-full select-none items-center justify-center rounded-full border bg-gradient-to-b from-[#162033]/95 via-[#111827]/95 to-[#090D16]/95 p-1 shadow-2xl backdrop-blur-md transition-[border-color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400",
+                "group pointer-events-auto relative flex h-full w-full select-none items-center justify-center rounded-full border bg-gradient-to-b from-[#1F261C]/95 via-[#171C15]/95 to-[#171C15]/95 p-1 shadow-2xl backdrop-blur-md transition-[border-color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7F996A]",
                 isDragging
-                  ? "cursor-grabbing border-cyan-400/80 shadow-cyan-glow"
+                  ? "cursor-grabbing border-[#93AB7E] shadow-cyan-glow"
                   : mood === "celebrating"
-                    ? "cursor-grab border-emerald-400/75 shadow-emerald-glow hover:border-emerald-400"
-                    : "cursor-grab border-emerald-500/40 shadow-emerald-glow hover:border-emerald-400/70"
+                    ? "cursor-grab border-[#93AB7E]/85 shadow-emerald-glow hover:border-[#93AB7E]"
+                    : "cursor-grab border-[#7F996A]/55 shadow-emerald-glow hover:border-[#93AB7E]/80"
               )}
             >
               {/* Subtle outer glow ring */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-emerald-500/15 via-transparent to-cyan-400/15"
+                className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-[#7F996A]/20 via-transparent to-[#DCE4D4]/15"
               />
 
               {/* 3D Canvas strictly non-interactive */}
@@ -355,8 +355,8 @@ export function FloatingRaccoonCompanion() {
               />
 
               {/* Tiny unobtrusive drag grip pill at bottom */}
-              <div className="pointer-events-none absolute -bottom-1.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-slate-700/90 bg-[#090D16]/95 px-2 py-0.5 text-[9px] font-medium text-slate-300 opacity-85 transition-opacity group-hover:opacity-100">
-                <GripHorizontal className="h-2.5 w-2.5 text-emerald-400" />
+              <div className="pointer-events-none absolute -bottom-1.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-[#7F996A]/45 bg-[#171C15]/95 px-2 py-0.5 text-[9px] font-medium text-[#F5F7F2] opacity-90 transition-opacity group-hover:opacity-100">
+                <GripHorizontal className="h-2.5 w-2.5 text-[#93AB7E]" />
                 <span>Drag</span>
               </div>
             </div>

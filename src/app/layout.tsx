@@ -18,8 +18,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="flex min-h-screen flex-col bg-[#090D16] text-slate-100 antialiased">
+    <html lang="en">
+      <body className="flex min-h-screen flex-col bg-[#E2E9DC] text-[#171C15] antialiased">
         <AuthProgressProvider>
           <Navbar />
           <AuthModal />

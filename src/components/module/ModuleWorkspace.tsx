@@ -48,10 +48,10 @@ interface ModuleWorkspaceProps {
 }
 
 const verdictBadgeStyles: Record<EvaluationVerdict, string> = {
-  Excellent: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
-  Good: "border-cyan-400/40 bg-cyan-400/15 text-cyan-300",
-  "Needs Practice": "border-amber-400/40 bg-amber-400/15 text-amber-300",
-  "Getting Started": "border-rose-400/40 bg-rose-400/15 text-rose-300",
+  Excellent: "border-[#171C15] bg-[#171C15] text-[#F5F7F2]",
+  Good: "border-[#7F996A]/55 bg-[#DCE4D4] text-[#171C15]",
+  "Needs Practice": "border-[#C7A15E]/55 bg-[#F5ECD8] text-[#594015]",
+  "Getting Started": "border-[#C27067]/45 bg-[#FBEAE8] text-[#7D2E27]",
 };
 
 function formatAttemptTime(iso: string): string {
@@ -235,9 +235,9 @@ export function ModuleWorkspace({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/tracks/${module.parentTrackSlug}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#111827] px-3.5 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-emerald-500/40 hover:text-white sm:text-sm"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3.5 py-2 text-xs font-medium text-[#171C15] transition-colors hover:border-[#7F996A] hover:bg-[#FFFFFF] sm:text-sm"
           >
-            <ArrowLeft className="h-4 w-4 text-emerald-400" />
+            <ArrowLeft className="h-4 w-4 text-[#5A7347]" />
             <span>{module.parentTrackTitle}</span>
           </Link>
         </div>
@@ -246,61 +246,61 @@ export function ModuleWorkspace({
           {prevModule && (
             <Link
               href={`/modules/${prevModule.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-[#111827] px-3 py-2 text-xs text-slate-300 transition-colors hover:border-slate-700 hover:bg-[#162033] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3 py-2 text-xs text-[#273024] transition-colors hover:border-[#7F996A] hover:bg-[#FFFFFF] hover:text-[#171C15]"
               title={prevModule.title}
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-slate-400" />
+              <ArrowLeft className="h-3.5 w-3.5 text-[#5C6657]" />
               <span className="hidden sm:inline">Prev Sub-Module</span>
             </Link>
           )}
           {nextModule && (
             <Link
               href={`/modules/${nextModule.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-[#111827] px-3 py-2 text-xs text-slate-300 transition-colors hover:border-cyan-400/40 hover:bg-[#162033] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C5D0BC] bg-[#F7F9F5] px-3 py-2 text-xs text-[#273024] transition-colors hover:border-[#7F996A] hover:bg-[#FFFFFF] hover:text-[#171C15]"
               title={nextModule.title}
             >
               <span className="hidden sm:inline">Next Sub-Module</span>
-              <ArrowRight className="h-3.5 w-3.5 text-cyan-400" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#5A7347]" />
             </Link>
           )}
         </div>
       </div>
 
       {/* Sub-Module Header + Live 0-100 Score & Custom Completion Badge */}
-      <div className="mb-8 rounded-2xl border border-slate-800 bg-gradient-to-br from-[#111827] via-[#111827] to-[#162033] p-6 sm:p-8">
+      <div className="mb-8 rounded-2xl border border-[#C5D0BC] bg-[#F7F9F5] p-6 shadow-sage-card sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#1F261C] bg-[#171C15] text-[#93AB7E]">
               <ModuleIcon name={module.iconName} className="h-6 w-6" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-mono font-semibold uppercase tracking-wider text-emerald-400">
+                <span className="font-mono font-semibold uppercase tracking-wider text-[#4A603A]">
                   Sub-Module {String(module.order).padStart(2, "0")}
                 </span>
-                <span className="text-slate-600">•</span>
-                <span className="text-slate-400">{module.parentTrackTitle}</span>
-                <span className="rounded-full border border-slate-700 bg-[#090D16] px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+                <span className="text-[#C5D0BC]">•</span>
+                <span className="text-[#5C6657]">{module.parentTrackTitle}</span>
+                <span className="rounded-full border border-[#C5D0BC] bg-[#E4EADF] px-2.5 py-0.5 text-[11px] font-medium text-[#273024]">
                   {module.difficulty}
                 </span>
               </div>
-              <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#171C15] sm:text-3xl">
                 {module.title}
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#424D3D]">
                 {module.longDescription}
               </p>
             </div>
           </div>
 
-          {/* Sub-Module 100-Pt Score & Badge Widget */}
-          <div className="flex shrink-0 flex-col gap-2.5 rounded-2xl border border-slate-800 bg-[#090D16]/90 p-4 lg:min-w-[260px]">
+          {/* Sub-Module 100-Pt Score & Badge Widget — Deep Olive-Charcoal */}
+          <div className="flex shrink-0 flex-col gap-2.5 rounded-2xl border border-[#1F261C] bg-[#171C15] p-4 lg:min-w-[260px]">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#F5F7F2]">
                 {modStats.isCompleted ? (
-                  <Trophy className="h-4 w-4 text-amber-400" />
+                  <Trophy className="h-4 w-4 text-[#DCE4D4]" />
                 ) : (
-                  <Award className="h-4 w-4 text-cyan-400" />
+                  <Award className="h-4 w-4 text-[#93AB7E]" />
                 )}
                 <span>{module.badgeTitle}</span>
               </div>
@@ -308,27 +308,27 @@ export function ModuleWorkspace({
                 className={cn(
                   "rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold",
                   modStats.isCompleted
-                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                    : "border-cyan-400/30 bg-cyan-400/10 text-cyan-300"
+                    ? "border-[#93AB7E]/50 bg-[#7F996A]/25 text-[#F5F7F2]"
+                    : "border-[#7F996A]/40 bg-[#1F261C] text-[#DCE4D4]"
                 )}
               >
                 {modStats.completionPercent}% Completed
               </span>
             </div>
 
-            <div className="flex items-baseline justify-between text-xs text-slate-400">
+            <div className="flex items-baseline justify-between text-xs text-[#9EB08F]">
               <span>
                 {modStats.answeredCount}/{modStats.totalQuestions} answered •{" "}
-                <strong className="text-slate-200">{modStats.badgeTier}</strong>
+                <strong className="text-[#F5F7F2]">{modStats.badgeTier}</strong>
               </span>
-              <span className="font-mono text-sm font-bold text-emerald-400">
+              <span className="font-mono text-sm font-bold text-[#93AB7E]">
                 {modStats.scoreOutOf100}/100
               </span>
             </div>
 
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#2A3425]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-[#7F996A] to-[#DCE4D4] transition-all duration-500"
                 style={{ width: `${modStats.completionPercent}%` }}
               />
             </div>
@@ -337,9 +337,9 @@ export function ModuleWorkspace({
 
         {/* Celebratory Banner when Sub-Module Reaches 100% Completed */}
         {modStats.isCompleted && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#7F996A]/55 bg-[#DCE4D4] px-4 py-3 text-xs text-[#171C15]">
             <div className="flex items-center gap-2">
-              <Trophy className="h-4 w-4 shrink-0 text-amber-300" />
+              <Trophy className="h-4 w-4 shrink-0 text-[#4A603A]" />
               <span>
                 <strong>Badge Unlocked: {module.badgeTitle}</strong> (
                 {modStats.badgeTier} Tier • 100% Completed • Module Score:{" "}
@@ -348,7 +348,7 @@ export function ModuleWorkspace({
             </div>
             <Link
               href="/profile"
-              className="font-semibold text-emerald-300 underline underline-offset-2 hover:text-white"
+              className="font-semibold text-[#2F3E26] underline underline-offset-2 hover:text-[#171C15]"
             >
               Download or Share Badge on Profile →
             </Link>
@@ -356,7 +356,7 @@ export function ModuleWorkspace({
         )}
 
         {/* 5 Question Selector Tabs */}
-        <div className="mt-7 grid grid-cols-1 gap-2.5 border-t border-slate-800 pt-6 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-7 grid grid-cols-1 gap-2.5 border-t border-[#C5D0BC] pt-6 sm:grid-cols-2 lg:grid-cols-5">
           {module.questions.map((q, idx) => {
             const isActive = idx === activeIndex;
             const qStats = progress[q.id];
@@ -373,24 +373,41 @@ export function ModuleWorkspace({
                 className={cn(
                   "flex items-center justify-between rounded-xl border px-3.5 py-3 text-left transition-all duration-200",
                   isActive
-                    ? "border-emerald-500/60 bg-[#162033] text-white shadow-emerald-glow"
-                    : "border-slate-800 bg-[#090D16]/70 text-slate-400 hover:border-slate-700 hover:bg-[#162033]/60 hover:text-slate-200"
+                    ? "border-[#171C15] bg-[#171C15] text-[#F5F7F2] shadow-emerald-glow"
+                    : "border-[#C5D0BC] bg-[#FFFFFF] text-[#34402F] hover:border-[#7F996A] hover:bg-[#E4EADF] hover:text-[#171C15]"
                 )}
               >
                 <div className="min-w-0 pr-2">
-                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                  <div
+                    className={cn(
+                      "font-mono text-[11px] font-semibold uppercase tracking-wider",
+                      isActive ? "text-[#93AB7E]" : "text-[#4A603A]"
+                    )}
+                  >
                     Task {q.number}
                   </div>
                   <div className="truncate text-xs font-medium">{q.title}</div>
                 </div>
 
                 {bestScore !== undefined && (qStats?.attempts ?? 0) > 0 ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+                  <span
+                    className={cn(
+                      "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold",
+                      isActive
+                        ? "border-[#7F996A]/55 bg-[#7F996A]/25 text-[#F5F7F2]"
+                        : "border-[#7F996A]/50 bg-[#DCE4D4] text-[#171C15]"
+                    )}
+                  >
                     <CheckCircle2 className="h-3 w-3" />
                     {bestScore}
                   </span>
                 ) : (
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-slate-700" />
+                  <span
+                    className={cn(
+                      "h-2 w-2 shrink-0 rounded-full",
+                      isActive ? "bg-[#93AB7E]/50" : "bg-[#C5D0BC]"
+                    )}
+                  />
                 )}
               </button>
             );
@@ -409,13 +426,13 @@ export function ModuleWorkspace({
           className="space-y-6"
         >
           {/* Question Prompt Card + 2-Tier Progressive Hints */}
-          <div className="rounded-2xl border border-slate-800 bg-[#111827] p-6 sm:p-7">
+          <div className="rounded-2xl border border-[#C5D0BC] bg-[#F7F9F5] p-6 shadow-sage-card sm:p-7">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-semibold text-cyan-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7F996A]/45 bg-[#DCE4D4] px-3 py-1 font-mono text-xs font-semibold text-[#171C15]">
                   Task {activeQuestion.number} of {module.questions.length}
                 </span>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-[#5C6657]">
                   Write your Python code, bug fix, or traced output
                 </span>
               </div>
@@ -433,11 +450,16 @@ export function ModuleWorkspace({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors",
                   activeHintTier > 0
-                    ? "border-amber-400/40 bg-amber-400/15 text-amber-200"
-                    : "border-slate-700 bg-[#090D16] text-slate-300 hover:border-amber-400/40 hover:text-amber-200"
+                    ? "border-[#171C15] bg-[#171C15] text-[#F5F7F2]"
+                    : "border-[#C5D0BC] bg-[#FFFFFF] text-[#171C15] hover:border-[#7F996A] hover:bg-[#E4EADF]"
                 )}
               >
-                <HelpCircle className="h-3.5 w-3.5 text-amber-300" />
+                <HelpCircle
+                  className={cn(
+                    "h-3.5 w-3.5",
+                    activeHintTier > 0 ? "text-[#93AB7E]" : "text-[#5A7347]"
+                  )}
+                />
                 <span>
                   {activeHintTier === 0
                     ? "Need a Hint?"
@@ -446,21 +468,21 @@ export function ModuleWorkspace({
               </button>
             </div>
 
-            <h2 className="text-xl font-bold text-white sm:text-2xl">
+            <h2 className="text-xl font-bold text-[#171C15] sm:text-2xl">
               {activeQuestion.title}
             </h2>
 
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-200 sm:text-base">
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#273024] sm:text-base">
               {activeQuestion.prompt}
             </p>
 
             {activeQuestion.codeContext && (
-              <div className="mt-5 overflow-x-auto rounded-xl border border-slate-800 bg-[#090D16] p-4">
-                <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-slate-500">
+              <div className="mt-5 overflow-x-auto rounded-xl border border-[#1F261C] bg-[#171C15] p-4">
+                <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-[#9EB08F]">
                   <span>snippet.py</span>
                   <span>Python 3</span>
                 </div>
-                <pre className="font-mono text-xs leading-relaxed text-emerald-300 sm:text-sm">
+                <pre className="font-mono text-xs leading-relaxed text-[#DCE4D4] sm:text-sm">
                   <code>{activeQuestion.codeContext}</code>
                 </pre>
               </div>
@@ -475,10 +497,10 @@ export function ModuleWorkspace({
                   exit={{ opacity: 0, height: 0 }}
                   className="mt-5 overflow-hidden"
                 >
-                  <div className="space-y-3 rounded-xl border border-amber-400/30 bg-[#090D16]/90 p-4">
+                  <div className="space-y-3 rounded-xl border border-[#7F996A]/55 bg-[#E4EADF] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
-                        <Lightbulb className="h-4 w-4" />
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#2F3E26]">
+                        <Lightbulb className="h-4 w-4 text-[#4A603A]" />
                         <span>Level 1 Hint — Concept & Approach Nudge</span>
                       </div>
                       <button
@@ -489,13 +511,13 @@ export function ModuleWorkspace({
                             [activeQuestion.id]: 0,
                           }))
                         }
-                        className="text-[11px] text-slate-400 hover:text-white"
+                        className="text-[11px] font-medium text-[#5C6657] hover:text-[#171C15]"
                       >
                         Hide Hints
                       </button>
                     </div>
 
-                    <p className="text-xs leading-relaxed text-slate-200 sm:text-sm">
+                    <p className="text-xs leading-relaxed text-[#171C15] sm:text-sm">
                       {taskSupport.level1Hint}
                     </p>
 
@@ -509,24 +531,24 @@ export function ModuleWorkspace({
                               [activeQuestion.id]: 2,
                             }))
                           }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-400/20 hover:text-white"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#171C15] bg-[#171C15] px-3 py-1.5 text-xs font-semibold text-[#F5F7F2] transition-colors hover:bg-[#1F261C]"
                         >
-                          <Sparkles className="h-3.5 w-3.5" />
+                          <Sparkles className="h-3.5 w-3.5 text-[#93AB7E]" />
                           <span>Reveal Level 2 Hint (Step-by-Step Structure)</span>
                         </button>
                       </div>
                     ) : (
-                      <div className="border-t border-slate-800 pt-3">
-                        <div className="mb-2 flex items-center gap-2 text-xs font-bold text-cyan-300">
-                          <Sparkles className="h-3.5 w-3.5" />
+                      <div className="border-t border-[#C5D0BC] pt-3">
+                        <div className="mb-2 flex items-center gap-2 text-xs font-bold text-[#171C15]">
+                          <Sparkles className="h-3.5 w-3.5 text-[#5A7347]" />
                           <span>
                             Level 2 Hint — Step-by-Step Structural Clues
                           </span>
                         </div>
-                        <ul className="space-y-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                        <ul className="space-y-1.5 text-xs leading-relaxed text-[#273024] sm:text-sm">
                           {taskSupport.level2Steps.map((step, sIdx) => (
                             <li key={sIdx} className="flex items-start gap-2">
-                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#5A7347]" />
                               <span>{step}</span>
                             </li>
                           ))}
@@ -538,16 +560,16 @@ export function ModuleWorkspace({
               )}
             </AnimatePresence>
 
-            <div className="mt-5 border-t border-slate-800/80 pt-4">
-              <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-                <Target className="h-3.5 w-3.5 text-emerald-400" />
+            <div className="mt-5 border-t border-[#C5D0BC] pt-4">
+              <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-[#273024]">
+                <Target className="h-3.5 w-3.5 text-[#5A7347]" />
                 <span>What the Rubric Looks For (100 Points Total):</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {activeQuestion.expectedFocus.map((focusItem) => (
                   <span
                     key={focusItem}
-                    className="rounded-lg border border-slate-800 bg-[#162033] px-3 py-1.5 text-xs text-slate-300"
+                    className="rounded-lg border border-[#C5D0BC] bg-[#E4EADF] px-3 py-1.5 text-xs text-[#171C15]"
                   >
                     {focusItem}
                   </span>
@@ -573,17 +595,17 @@ export function ModuleWorkspace({
           />
 
           {/* Answer Input Card */}
-          <div className="rounded-2xl border border-slate-800 bg-[#111827] p-6 sm:p-7">
+          <div className="rounded-2xl border border-[#C5D0BC] bg-[#F7F9F5] p-6 shadow-sage-card sm:p-7">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <label
                   htmlFor="rubric-answer-input"
-                  className="text-sm font-semibold text-slate-100"
+                  className="text-sm font-semibold text-[#171C15]"
                 >
                   Your Solution
                 </label>
                 {storedEntry && storedEntry.attempts > 0 && (
-                  <span className="rounded-md border border-slate-700 bg-[#090D16] px-2 py-0.5 font-mono text-[11px] text-slate-400">
+                  <span className="rounded-md border border-[#C5D0BC] bg-[#E4EADF] px-2 py-0.5 font-mono text-[11px] text-[#34402F]">
                     Attempts: {storedEntry.attempts} • Best:{" "}
                     {storedEntry.bestScore}/100
                   </span>
@@ -595,7 +617,7 @@ export function ModuleWorkspace({
                   <button
                     type="button"
                     onClick={handleResetEditor}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#090D16] px-2.5 py-1 text-xs text-slate-400 transition-colors hover:border-slate-700 hover:text-slate-200"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#C5D0BC] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#5C6657] transition-colors hover:border-[#7F996A] hover:text-[#171C15]"
                   >
                     <RotateCcw className="h-3 w-3" />
                     <span>Clear</span>
@@ -658,22 +680,22 @@ export function ModuleWorkspace({
               }}
               placeholder="Write your Python solution, bug fix, or traced output here..."
               spellCheck={false}
-              className="w-full resize-y rounded-xl border border-slate-800 bg-[#090D16] p-4 font-mono text-sm leading-relaxed text-slate-100 placeholder:font-sans placeholder:text-slate-500 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="w-full resize-y rounded-xl border border-[#C5D0BC] bg-[#FFFFFF] p-4 font-mono text-sm leading-relaxed text-[#171C15] placeholder:font-sans placeholder:text-[#5C6657]/70 focus:border-[#7F996A] focus:outline-none focus:ring-2 focus:ring-[#7F996A]/25"
             />
 
             {errorMsg && (
-              <p className="mt-2.5 text-xs font-medium text-rose-400">
+              <p className="mt-2.5 text-xs font-medium text-[#8C332B]">
                 {errorMsg}
               </p>
             )}
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C6657]">
                 <span>{wordCount} words</span>
-                <span className="text-slate-700">•</span>
+                <span className="text-[#C5D0BC]">•</span>
                 <span className="hidden sm:inline">
                   Submit:{" "}
-                  <kbd className="rounded border border-slate-700 bg-[#090D16] px-1.5 py-0.5 font-mono text-[11px] text-slate-300">
+                  <kbd className="rounded border border-[#C5D0BC] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[11px] text-[#171C15]">
                     Ctrl + Enter
                   </kbd>
                 </span>
@@ -687,7 +709,7 @@ export function ModuleWorkspace({
                       setActiveIndex((prev) => Math.max(0, prev - 1));
                       setErrorMsg(null);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#090D16] px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-slate-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#C5D0BC] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#273024] transition-colors hover:border-[#7F996A] hover:text-[#171C15] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ArrowLeft className="h-3 w-3" />
                     <span>Prev Task</span>
@@ -701,7 +723,7 @@ export function ModuleWorkspace({
                       );
                       setErrorMsg(null);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#090D16] px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-slate-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#C5D0BC] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#273024] transition-colors hover:border-[#7F996A] hover:text-[#171C15] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <span>Next Task</span>
                     <ArrowRight className="h-3 w-3" />
@@ -713,16 +735,16 @@ export function ModuleWorkspace({
                 type="button"
                 disabled={isEvaluating}
                 onClick={handleCheckAnswer}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-6 py-3 text-sm font-semibold text-[#090D16] shadow-emerald-glow transition-all duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#171C15] px-6 py-3 text-sm font-semibold text-[#F5F7F2] shadow-emerald-glow transition-all duration-200 hover:bg-[#1F261C] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isEvaluating ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin text-[#93AB7E]" />
                     <span>Evaluating Answer...</span>
                   </>
                 ) : (
                   <>
-                    <Send className="h-4 w-4" />
+                    <Send className="h-4 w-4 text-[#93AB7E]" />
                     <span>Check Answer</span>
                   </>
                 )}
@@ -732,14 +754,14 @@ export function ModuleWorkspace({
 
           {/* Attempt History & Score Progression Timeline */}
           {attemptHistory.length > 0 && (
-            <div className="rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6">
+            <div className="rounded-2xl border border-[#C5D0BC] bg-[#F7F9F5] p-5 shadow-sage-card sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <History className="h-4 w-4 text-cyan-400" />
-                  <h3 className="text-sm font-bold text-white">
+                  <History className="h-4 w-4 text-[#5A7347]" />
+                  <h3 className="text-sm font-bold text-[#171C15]">
                     Attempt History & Score Progression
                   </h3>
-                  <span className="rounded-full border border-slate-700 bg-[#090D16] px-2.5 py-0.5 font-mono text-[11px] text-slate-400">
+                  <span className="rounded-full border border-[#C5D0BC] bg-[#E4EADF] px-2.5 py-0.5 font-mono text-[11px] text-[#34402F]">
                     {attemptHistory.length}{" "}
                     {attemptHistory.length === 1 ? "attempt" : "attempts"}
                   </span>
@@ -750,11 +772,11 @@ export function ModuleWorkspace({
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold",
                       scoreDelta > 0
-                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                        : "border-slate-700 bg-[#090D16] text-slate-300"
+                        ? "border-[#7F996A]/55 bg-[#DCE4D4] text-[#171C15]"
+                        : "border-[#C5D0BC] bg-[#FFFFFF] text-[#34402F]"
                     )}
                   >
-                    <TrendingUp className="h-3.5 w-3.5" />
+                    <TrendingUp className="h-3.5 w-3.5 text-[#4A603A]" />
                     <span>
                       Attempt 1: {firstAttemptScore}/100 → Latest:{" "}
                       {latestAttemptScore}/100 (
@@ -781,17 +803,32 @@ export function ModuleWorkspace({
                       className={cn(
                         "inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-all",
                         isSelected
-                          ? "border-cyan-400/50 bg-[#162033] text-white"
-                          : "border-slate-800 bg-[#090D16]/80 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                          ? "border-[#171C15] bg-[#171C15] text-[#F5F7F2]"
+                          : "border-[#C5D0BC] bg-[#FFFFFF] text-[#34402F] hover:border-[#7F996A] hover:text-[#171C15]"
                       )}
                     >
-                      <span className="font-mono font-semibold text-cyan-300">
+                      <span
+                        className={cn(
+                          "font-mono font-semibold",
+                          isSelected ? "text-[#93AB7E]" : "text-[#5C6657]"
+                        )}
+                      >
                         #{att.attemptNumber}
                       </span>
-                      <span className="font-mono font-bold text-emerald-400">
+                      <span
+                        className={cn(
+                          "font-mono font-bold",
+                          isSelected ? "text-[#F5F7F2]" : "text-[#171C15]"
+                        )}
+                      >
                         {att.score}/100
                       </span>
-                      <span className="hidden text-[11px] text-slate-500 sm:inline">
+                      <span
+                        className={cn(
+                          "hidden text-[11px] sm:inline",
+                          isSelected ? "text-[#DCE4D4]/80" : "text-[#5C6657]"
+                        )}
+                      >
                         {formatAttemptTime(att.timestamp)}
                       </span>
                     </button>
@@ -800,9 +837,9 @@ export function ModuleWorkspace({
               </div>
 
               {inspectedAttempt && (
-                <div className="mt-4 rounded-xl border border-cyan-400/25 bg-[#090D16] p-4">
+                <div className="mt-4 rounded-xl border border-[#1F261C] bg-[#171C15] p-4">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-cyan-300">
+                    <span className="text-xs font-semibold text-[#DCE4D4]">
                       Viewing Past Submission — Attempt #
                       {inspectedAttempt.attemptNumber} (
                       {formatAttemptTime(inspectedAttempt.timestamp)})
@@ -817,20 +854,20 @@ export function ModuleWorkspace({
                           }));
                           setSelectedAttemptId(null);
                         }}
-                        className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                        className="rounded-lg border border-[#7F996A]/55 bg-[#93AB7E] px-2.5 py-1 text-[11px] font-semibold text-[#171C15] hover:bg-[#DCE4D4]"
                       >
                         Restore Draft to Editor
                       </button>
                       <button
                         type="button"
                         onClick={() => setSelectedAttemptId(null)}
-                        className="rounded-lg border border-slate-700 px-2.5 py-1 text-[11px] text-slate-300 hover:text-white"
+                        className="rounded-lg border border-[#34402F] px-2.5 py-1 text-[11px] text-[#DCE4D4] hover:text-[#F5F7F2]"
                       >
                         Back to Latest Feedback
                       </button>
                     </div>
                   </div>
-                  <pre className="max-h-36 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-slate-300">
+                  <pre className="max-h-36 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#F5F7F2]">
                     {inspectedAttempt.answer}
                   </pre>
                 </div>
@@ -846,14 +883,14 @@ export function ModuleWorkspace({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.35, ease: "easeOut" }}
-                className="rounded-2xl border border-emerald-500/30 bg-gradient-to-b from-[#162033] to-[#111827] p-6 shadow-2xl sm:p-8"
+                className="rounded-2xl border border-[#7F996A]/60 bg-[#F7F9F5] p-6 shadow-emerald-glow sm:p-8"
               >
                 {/* Top Summary & 0-100 Score + Code vs Clarity Sub-Scores */}
-                <div className="flex flex-col justify-between gap-6 border-b border-slate-800 pb-6 md:flex-row md:items-center">
+                <div className="flex flex-col justify-between gap-6 border-b border-[#C5D0BC] pb-6 md:flex-row md:items-center">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-[#090D16] px-3 py-1 font-mono text-[11px] text-slate-300">
-                        <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C5D0BC] bg-[#E4EADF] px-3 py-1 font-mono text-[11px] text-[#171C15]">
+                        <Sparkles className="h-3.5 w-3.5 text-[#5A7347]" />
                         {displayedResult.evaluatedBy === "gemini-ai"
                           ? "Gemini AI Evaluation"
                           : "Rubric Evaluation"}
@@ -867,19 +904,19 @@ export function ModuleWorkspace({
                         {displayedResult.verdict}
                       </span>
                       {inspectedAttempt && (
-                        <span className="rounded-full border border-cyan-400/40 bg-cyan-400/15 px-3 py-1 font-mono text-[11px] font-semibold text-cyan-200">
+                        <span className="rounded-full border border-[#7F996A]/50 bg-[#DCE4D4] px-3 py-1 font-mono text-[11px] font-semibold text-[#171C15]">
                           Attempt #{inspectedAttempt.attemptNumber}
                         </span>
                       )}
                     </div>
-                    <h3 className="text-xl font-bold text-white">
+                    <h3 className="text-xl font-bold text-[#171C15]">
                       Structured Rubric Feedback
                     </h3>
-                    <p className="max-w-2xl text-sm leading-relaxed text-slate-300">
+                    <p className="max-w-2xl text-sm leading-relaxed text-[#273024]">
                       {displayedResult.summary}
                     </p>
                     {displayedResult.fallbackReason && (
-                      <p className="max-w-2xl rounded-lg border border-slate-700/80 bg-[#090D16]/70 px-3 py-1.5 text-xs text-slate-400">
+                      <p className="max-w-2xl rounded-lg border border-[#C5D0BC] bg-[#E4EADF] px-3 py-1.5 text-xs text-[#424D3D]">
                         {displayedResult.fallbackReason}
                       </p>
                     )}
@@ -889,19 +926,19 @@ export function ModuleWorkspace({
                       displayedResult.clarityScore !== undefined) && (
                       <div className="flex flex-wrap items-center gap-2.5 pt-1">
                         {displayedResult.codeAccuracyScore !== undefined && (
-                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-[#090D16]/85 px-3 py-1.5 text-xs text-slate-200">
-                            <Code2 className="h-3.5 w-3.5 text-emerald-400" />
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#7F996A]/45 bg-[#DCE4D4] px-3 py-1.5 text-xs text-[#171C15]">
+                            <Code2 className="h-3.5 w-3.5 text-[#4A603A]" />
                             <span>Code & Logic Accuracy:</span>
-                            <strong className="font-mono text-emerald-300">
+                            <strong className="font-mono text-[#171C15]">
                               {displayedResult.codeAccuracyScore}/100
                             </strong>
                           </span>
                         )}
                         {displayedResult.clarityScore !== undefined && (
-                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-[#090D16]/85 px-3 py-1.5 text-xs text-slate-200">
-                            <FileText className="h-3.5 w-3.5 text-cyan-400" />
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5D0BC] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#171C15]">
+                            <FileText className="h-3.5 w-3.5 text-[#5A7347]" />
                             <span>Explanation & Clarity:</span>
-                            <strong className="font-mono text-cyan-300">
+                            <strong className="font-mono text-[#3B4E2E]">
                               {displayedResult.clarityScore}/100
                             </strong>
                           </span>
@@ -910,17 +947,17 @@ export function ModuleWorkspace({
                     )}
                   </div>
 
-                  {/* Question Score out of 100 */}
-                  <div className="flex shrink-0 items-center gap-4 self-start rounded-2xl border border-slate-800 bg-[#090D16]/90 px-5 py-4 md:self-auto">
+                  {/* Question Score out of 100 — Deep Olive-Charcoal Badge */}
+                  <div className="flex shrink-0 items-center gap-4 self-start rounded-2xl border border-[#1F261C] bg-[#171C15] px-5 py-4 md:self-auto">
                     <div>
-                      <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                      <div className="text-[11px] font-medium uppercase tracking-wider text-[#9EB08F]">
                         Answer Score
                       </div>
                       <div className="mt-0.5 flex items-baseline gap-1">
-                        <span className="font-mono text-3xl font-extrabold text-emerald-400">
+                        <span className="font-mono text-3xl font-extrabold text-[#93AB7E]">
                           {displayedResult.score}
                         </span>
-                        <span className="font-mono text-sm text-slate-500">
+                        <span className="font-mono text-sm text-[#DCE4D4]/70">
                           / 100
                         </span>
                       </div>
@@ -929,8 +966,8 @@ export function ModuleWorkspace({
                 </div>
 
                 {/* Per-Criterion Breakdown Bars */}
-                <div className="mt-6 rounded-xl border border-slate-800 bg-[#090D16]/70 p-4 sm:p-5">
-                  <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <div className="mt-6 rounded-xl border border-[#C5D0BC] bg-[#E4EADF] p-4 sm:p-5">
+                  <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#424D3D]">
                     Criterion Breakdown (100-Point Scale)
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -942,28 +979,28 @@ export function ModuleWorkspace({
                       return (
                         <div
                           key={item.id}
-                          className="rounded-lg border border-slate-800/90 bg-[#111827] p-3"
+                          className="rounded-lg border border-[#C5D0BC] bg-[#FFFFFF] p-3"
                         >
                           <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="truncate font-medium text-slate-200">
+                            <span className="truncate font-medium text-[#171C15]">
                               {item.label}
                             </span>
                             <span
                               className={cn(
                                 "font-mono font-semibold",
                                 item.matched
-                                  ? "text-emerald-400"
-                                  : "text-amber-400"
+                                  ? "text-[#3B4E2E]"
+                                  : "text-[#8A6426]"
                               )}
                             >
                               {item.score}/{item.maxScore}
                             </span>
                           </div>
-                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE4D4]">
                             <div
                               className={cn(
                                 "h-full rounded-full transition-all duration-500",
-                                item.matched ? "bg-emerald-400" : "bg-amber-400"
+                                item.matched ? "bg-[#171C15]" : "bg-[#93AB7E]"
                               )}
                               style={{ width: `${pct}%` }}
                             />
@@ -977,15 +1014,15 @@ export function ModuleWorkspace({
                 {/* 3 Core Feedback Columns: What's Right, What's Missing, How to Improve */}
                 <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
                   {/* 1. What's Right */}
-                  <div className="rounded-2xl border border-emerald-500/25 bg-[#090D16]/85 p-5">
-                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-emerald-400">
-                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <div className="rounded-2xl border border-[#7F996A]/50 bg-[#FFFFFF] p-5">
+                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#2F3E26]">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#5A7347]" />
                       <span>What&apos;s Right</span>
                     </div>
-                    <ul className="space-y-2.5 text-sm leading-relaxed text-slate-300">
+                    <ul className="space-y-2.5 text-sm leading-relaxed text-[#273024]">
                       {displayedResult.whatIsRight.map((point, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#5A7347]" />
                           <span>{point}</span>
                         </li>
                       ))}
@@ -993,15 +1030,15 @@ export function ModuleWorkspace({
                   </div>
 
                   {/* 2. What's Missing */}
-                  <div className="rounded-2xl border border-amber-400/25 bg-[#090D16]/85 p-5">
-                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-amber-300">
-                      <AlertTriangle className="h-4 w-4 shrink-0" />
+                  <div className="rounded-2xl border border-[#C7A15E]/45 bg-[#FFFFFF] p-5">
+                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#6B4E1B]">
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-[#9B6E23]" />
                       <span>What&apos;s Missing</span>
                     </div>
-                    <ul className="space-y-2.5 text-sm leading-relaxed text-slate-300">
+                    <ul className="space-y-2.5 text-sm leading-relaxed text-[#273024]">
                       {displayedResult.whatIsMissing.map((point, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9B6E23]" />
                           <span>{point}</span>
                         </li>
                       ))}
@@ -1009,15 +1046,15 @@ export function ModuleWorkspace({
                   </div>
 
                   {/* 3. How to Improve */}
-                  <div className="rounded-2xl border border-cyan-400/25 bg-[#090D16]/85 p-5">
-                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-cyan-300">
-                      <Lightbulb className="h-4 w-4 shrink-0" />
+                  <div className="rounded-2xl border border-[#C5D0BC] bg-[#FFFFFF] p-5">
+                    <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#171C15]">
+                      <Lightbulb className="h-4 w-4 shrink-0 text-[#5A7347]" />
                       <span>How to Improve</span>
                     </div>
-                    <ul className="space-y-2.5 text-sm leading-relaxed text-slate-300">
+                    <ul className="space-y-2.5 text-sm leading-relaxed text-[#273024]">
                       {displayedResult.howToImprove.map((point, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#171C15]" />
                           <span>{point}</span>
                         </li>
                       ))}
@@ -1026,9 +1063,9 @@ export function ModuleWorkspace({
                 </div>
 
                 {/* Mentor Tip + Next Question / Save Account Prompt */}
-                <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-slate-800 bg-[#111827] px-5 py-4 sm:flex-row sm:items-center">
-                  <p className="text-xs leading-relaxed text-slate-300">
-                    <strong className="text-cyan-300">Mentor Hint:</strong>{" "}
+                <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-[#1F261C] bg-[#171C15] px-5 py-4 sm:flex-row sm:items-center">
+                  <p className="text-xs leading-relaxed text-[#DCE4D4]">
+                    <strong className="text-[#93AB7E]">Mentor Hint:</strong>{" "}
                     {displayedResult.idealHint}
                   </p>
 
@@ -1037,9 +1074,9 @@ export function ModuleWorkspace({
                       <button
                         type="button"
                         onClick={() => openAuthModal("signup")}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 hover:text-white"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#7F996A]/55 bg-[#1F261C] px-3.5 py-2 text-xs font-semibold text-[#DCE4D4] transition-colors hover:border-[#93AB7E] hover:text-[#F5F7F2]"
                       >
-                        <UserPlus className="h-3.5 w-3.5" />
+                        <UserPlus className="h-3.5 w-3.5 text-[#93AB7E]" />
                         <span>Save Score to Account</span>
                       </button>
                     )}
@@ -1051,7 +1088,7 @@ export function ModuleWorkspace({
                           setActiveIndex((prev) => prev + 1);
                           setErrorMsg(null);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-4 py-2 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-400/20 hover:text-white"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#93AB7E] px-4 py-2 text-xs font-semibold text-[#171C15] transition-colors hover:bg-[#DCE4D4]"
                       >
                         <span>Next Task</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -1060,7 +1097,7 @@ export function ModuleWorkspace({
                       nextModule && (
                         <Link
                           href={`/modules/${nextModule.slug}`}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/25 hover:text-white"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#93AB7E] px-4 py-2 text-xs font-semibold text-[#171C15] transition-colors hover:bg-[#DCE4D4]"
                         >
                           <span>Next Sub-Module</span>
                           <ArrowRight className="h-3.5 w-3.5" />
