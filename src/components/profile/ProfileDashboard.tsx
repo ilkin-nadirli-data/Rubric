@@ -59,7 +59,7 @@ export function ProfileDashboard({ track }: { track: LearningTrack }) {
                   </div>
                   <p className="mt-1 text-sm text-[#4F5E55]">{user.email}</p>
                   <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#4F5E55]">
-                    {isSupabaseBacked || user.storageMode === "supabase" ? (
+                    {user.storageMode === "supabase" ? (
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-[#198754]/30 bg-[#DCE7DC] px-2.5 py-0.5 font-medium text-[#183326]">
                         <Cloud className="h-3.5 w-3.5 text-[#198754]" />
                         <span>Cloud Synced via Supabase</span>

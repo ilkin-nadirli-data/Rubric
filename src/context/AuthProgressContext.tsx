@@ -206,6 +206,8 @@ export function AuthProgressProvider({
         });
         const data = (await res.json()) as {
           configured?: boolean;
+          storageMode?: "supabase" | "local";
+          supabaseReason?: string;
           user?: PublicUser;
           progress?: ProgressMap;
           error?: string;
@@ -251,8 +253,18 @@ export function AuthProgressProvider({
           setIsAuthModalOpen(false);
           return { ok: true };
         }
-      } catch {
-        // Fall through seamlessly to local account storage
+
+        if (data.supabaseReason) {
+          console.warn(
+            "[Rubric Auth] Using local account storage:",
+            data.supabaseReason
+          );
+        }
+      } catch (fetchErr) {
+        console.warn(
+          "[Rubric Auth] Could not reach /api/auth/account, falling back to local storage:",
+          fetchErr
+        );
       }
 
       // 2. Seamless Local Storage Fallback when Supabase env vars are not set yet

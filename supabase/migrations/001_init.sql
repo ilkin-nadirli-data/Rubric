@@ -118,11 +118,22 @@ before update on public.rubric_earned_badges
 for each row execute function public.rubric_set_updated_at();
 
 -- ----------------------------------------------------------------------------
--- 5. Row-Level Security (RLS) Policies
+-- 5. Table Grants & Row-Level Security (RLS) Policies
 -- Note: Next.js server routes using `SUPABASE_SERVICE_ROLE_KEY` bypass RLS
 -- safely on the server, while direct authenticated client access is scoped
 -- strictly to the signed-in owner (`auth.uid() = auth_user_id`).
 -- ----------------------------------------------------------------------------
+grant usage on schema public to postgres, anon, authenticated, service_role;
+grant all on table public.rubric_users to postgres, service_role;
+grant all on table public.rubric_question_attempts to postgres, service_role;
+grant all on table public.rubric_module_progress to postgres, service_role;
+grant all on table public.rubric_earned_badges to postgres, service_role;
+
+grant select, insert, update on table public.rubric_users to authenticated;
+grant select, insert on table public.rubric_question_attempts to authenticated;
+grant select, insert, update on table public.rubric_module_progress to authenticated;
+grant select, insert, update on table public.rubric_earned_badges to authenticated;
+
 alter table public.rubric_users enable row level security;
 alter table public.rubric_question_attempts enable row level security;
 alter table public.rubric_module_progress enable row level security;

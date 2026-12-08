@@ -7,6 +7,7 @@ import {
 import { getSessionUserFromCookies } from "@/lib/sessionCookie";
 import {
   getSupabaseServerClient,
+  getSupabaseServerConfig,
   loadUserProgressFromSupabase,
 } from "@/lib/supabase/server";
 import { EvaluationResult } from "@/types/rubric";
@@ -50,9 +51,15 @@ async function syncAggregatesToSupabase(userId: string): Promise<ProgressMap> {
     }));
 
   if (moduleRows.length > 0) {
-    await supabase
+    const { error: modErr } = await supabase
       .from("rubric_module_progress")
       .upsert(moduleRows, { onConflict: "user_id,module_slug" });
+    if (modErr) {
+      console.error(
+        "[Rubric /api/progress] rubric_module_progress upsert error:",
+        { code: modErr.code, message: modErr.message, hint: modErr.hint }
+      );
+    }
   }
 
   const badgeRows = trackStats.subModuleSummaries
@@ -78,38 +85,77 @@ async function syncAggregatesToSupabase(userId: string): Promise<ProgressMap> {
   }
 
   if (badgeRows.length > 0) {
-    await supabase
+    const { error: badgeErr } = await supabase
       .from("rubric_earned_badges")
       .upsert(badgeRows, { onConflict: "user_id,badge_slug" });
+    if (badgeErr) {
+      console.error(
+        "[Rubric /api/progress] rubric_earned_badges upsert error:",
+        { code: badgeErr.code, message: badgeErr.message, hint: badgeErr.hint }
+      );
+    }
   }
 
   return fullProgress;
 }
 
 export async function GET() {
+  const cfg = getSupabaseServerConfig();
   const supabase = getSupabaseServerClient();
-  if (!supabase) {
-    return NextResponse.json({ configured: false, progress: {} });
+  if (!cfg || !supabase) {
+    return NextResponse.json(
+      { configured: false, storageMode: "local", progress: {} },
+      { headers: { "X-Rubric-Storage-Mode": "local" } }
+    );
   }
 
   const sessionUser = await getSessionUserFromCookies();
   if (!sessionUser || sessionUser.storageMode !== "supabase") {
-    return NextResponse.json({ configured: true, progress: {} });
+    return NextResponse.json(
+      {
+        configured: true,
+        storageMode: sessionUser?.storageMode ?? "local",
+        progress: {},
+      },
+      {
+        headers: {
+          "X-Rubric-Storage-Mode": sessionUser?.storageMode ?? "local",
+        },
+      }
+    );
   }
 
   const progress = await loadUserProgressFromSupabase(sessionUser.id);
-  return NextResponse.json({ configured: true, progress });
+  return NextResponse.json(
+    { configured: true, storageMode: "supabase", progress },
+    { headers: { "X-Rubric-Storage-Mode": "supabase" } }
+  );
 }
 
 export async function POST(request: Request) {
+  const cfg = getSupabaseServerConfig();
   const supabase = getSupabaseServerClient();
-  if (!supabase) {
-    return NextResponse.json({ configured: false });
+  if (!cfg || !supabase) {
+    return NextResponse.json(
+      { configured: false, storageMode: "local" },
+      { headers: { "X-Rubric-Storage-Mode": "local" } }
+    );
   }
 
   const sessionUser = await getSessionUserFromCookies();
   if (!sessionUser || sessionUser.storageMode !== "supabase") {
-    return NextResponse.json({ configured: false });
+    return NextResponse.json(
+      {
+        configured: false,
+        storageMode: sessionUser?.storageMode ?? "local",
+        reason: "session_not_supabase_backed",
+      },
+      {
+        headers: {
+          "X-Rubric-Storage-Mode": sessionUser?.storageMode ?? "local",
+        },
+      }
+    );
   }
 
   try {
@@ -154,11 +200,27 @@ export async function POST(request: Request) {
       }
 
       if (rowsToInsert.length > 0) {
-        await supabase.from("rubric_question_attempts").insert(rowsToInsert);
+        const { error: bulkErr } = await supabase
+          .from("rubric_question_attempts")
+          .insert(rowsToInsert);
+        if (bulkErr) {
+          console.error(
+            "[Rubric /api/progress] Bulk guest merge insert error:",
+            {
+              code: bulkErr.code,
+              message: bulkErr.message,
+              hint: bulkErr.hint,
+              keyRole: cfg.keyRole,
+            }
+          );
+        }
       }
 
       const progress = await syncAggregatesToSupabase(sessionUser.id);
-      return NextResponse.json({ configured: true, progress });
+      return NextResponse.json(
+        { configured: true, storageMode: "supabase", progress },
+        { headers: { "X-Rubric-Storage-Mode": "supabase" } }
+      );
     }
 
     // Case 2: Single question attempt submission
@@ -196,17 +258,44 @@ export async function POST(request: Request) {
       });
 
     if (insertErr) {
-      console.warn(
-        "[Rubric /api/progress] Could not insert attempt:",
-        insertErr.message
+      console.error(
+        "[Rubric /api/progress] Failed to insert into rubric_question_attempts:",
+        {
+          code: insertErr.code,
+          message: insertErr.message,
+          details: insertErr.details,
+          hint: insertErr.hint,
+          keyRole: cfg.keyRole,
+          urlHost: cfg.urlHost,
+        }
       );
-      return NextResponse.json({ configured: false });
+      return NextResponse.json(
+        {
+          configured: true,
+          storageMode: "local",
+          synced: false,
+          reason: `[${insertErr.code || "ERR"}] ${insertErr.message}`,
+        },
+        {
+          status: 500,
+          headers: {
+            "X-Rubric-Storage-Mode": "local",
+            "X-Rubric-Supabase-Reason": (insertErr.code || "insert_failed").slice(
+              0,
+              80
+            ),
+          },
+        }
+      );
     }
 
     const progress = await syncAggregatesToSupabase(sessionUser.id);
-    return NextResponse.json({ configured: true, progress });
+    return NextResponse.json(
+      { configured: true, storageMode: "supabase", synced: true, progress },
+      { headers: { "X-Rubric-Storage-Mode": "supabase" } }
+    );
   } catch (err) {
-    console.error("[Rubric /api/progress] Error:", err);
+    console.error("[Rubric /api/progress] Unhandled error:", err);
     return NextResponse.json(
       { error: "Failed to sync progress." },
       { status: 500 }

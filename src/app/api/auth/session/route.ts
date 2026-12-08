@@ -5,14 +5,27 @@ import {
   SessionUserPayload,
   setSessionUserCookie,
 } from "@/lib/sessionCookie";
-import { isSupabaseServerConfigured } from "@/lib/supabase/server";
+import { getSupabaseDiagnosticsSummary } from "@/lib/supabase/server";
 
 export async function GET() {
   const user = await getSessionUserFromCookies();
-  return NextResponse.json({
-    user,
-    supabaseConfigured: isSupabaseServerConfigured(),
-  });
+  const diag = getSupabaseDiagnosticsSummary();
+  return NextResponse.json(
+    {
+      user,
+      supabaseConfigured: diag.configured,
+      storageMode: user?.storageMode ?? diag.storageMode,
+      effectiveKeyRole: diag.effectiveKeyRole,
+      hasServiceRoleKey: diag.hasServiceRoleKey,
+      supabaseHint: diag.hint,
+    },
+    {
+      headers: {
+        "X-Rubric-Storage-Mode": user?.storageMode ?? diag.storageMode,
+        "X-Rubric-Key-Role": diag.effectiveKeyRole,
+      },
+    }
+  );
 }
 
 export async function POST(request: Request) {
@@ -35,7 +48,14 @@ export async function POST(request: Request) {
     };
 
     await setSessionUserCookie(user);
-    return NextResponse.json({ user });
+    return NextResponse.json(
+      { user, storageMode: user.storageMode },
+      {
+        headers: {
+          "X-Rubric-Storage-Mode": user.storageMode || "local",
+        },
+      }
+    );
   } catch {
     return NextResponse.json(
       { error: "Failed to create session." },
