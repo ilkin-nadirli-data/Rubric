@@ -29,4 +29,5 @@ npm install
 npm run dev
 ```
 
+
 For centralized cloud persistence, paste `supabase/migrations/001_init.sql` into the **Supabase Dashboard → SQL Editor** and click **Run**, then add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_ACCESS_KEY` to `.env.local` (and Netlify Environment Variables).
